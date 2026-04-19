@@ -1,106 +1,75 @@
-using backend.Data;
+using backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using backend.DTOs;
 using backend.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class TodosController(AppDbContext context) : ControllerBase
+public class TodosController(ITodoService service) : ControllerBase
 {
 
-	private readonly AppDbContext _context = context;
+	private readonly ITodoService _service = service;
 
 	[HttpGet]
-	public async Task<ActionResult<List<Todo>>> GetTodos()
+	public async Task<ActionResult<List<Todo>>> GetTodos(bool? isCompleted, bool? isArchived)
 	{
-		return await _context.Todos
-			.OrderByDescending(t => t.CreatedAt)
-			.ToListAsync();
+        return await _service.GetTodos(isCompleted, isArchived);
 	}
 
 	[HttpGet("{id}")]
 	public async Task<ActionResult<Todo>> GetTodo(int id)
 	{
-		var todo = await _context.Todos.FindAsync(id);
+        var todo = await _service.GetTodo(id);
+        if (todo == null) return NotFound();
 
-		if (todo == null)
-		{
-			return NotFound();
-		}
-		return todo;
+        return todo;
 	}
 
 	[HttpPost]
 	public async Task<ActionResult<Todo>> CreateTodo(CreateTodoDto dto)
 	{
-		var todo = new Todo
-		{
-			Title = dto.Title,
-			Priority = dto.Priority,
-			Description = dto.Description,
-			Deadline = dto.Deadline,
-			CreatedAt = DateTime.UtcNow,
-			IsCompleted = false,
-			IsArchived = false
-		};
-
-		_context.Todos.Add(todo);
-		await _context.SaveChangesAsync();
-
-		return CreatedAtAction(nameof(GetTodo), new { id = todo.Id }, todo);
+        var todo = await _service.CreateTodo(dto);
+        return CreatedAtAction(nameof(GetTodo), new { id = todo.Id }, todo);
 	}
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateTodo(int id, UpdateTodoDto dto)
-    {
-        var todo = await _context.Todos.FindAsync(id);
-
-        if (todo == null)
-            return NotFound();
-
-        if (dto.Title != null)
-            todo.Title = dto.Title;
-
-        if (dto.Priority.HasValue)
-            todo.Priority = (Priority)dto.Priority.Value;
-
-        if (dto.Description != null)
-            todo.Description = dto.Description;
-
-        if (dto.Deadline.HasValue)
-            todo.Deadline = dto.Deadline;
-
-        if (dto.IsArchived.HasValue)
-            todo.IsArchived = dto.IsArchived.Value;
-
-        if (dto.IsCompleted.HasValue)
-        {
-            todo.IsCompleted = dto.IsCompleted.Value;
-
-            todo.CompletedAt = dto.IsCompleted.Value
-                ? DateTime.UtcNow
-                : null;
-        }
-
-        await _context.SaveChangesAsync();
+	[HttpPut("{id}")]
+	public async Task<IActionResult> UpdateTodo(int id, UpdateTodoDto dto)
+	{
+        var success = await _service.UpdateTodo(id, dto);
+        if (!success) return NotFound();
 
         return NoContent();
-    }
+	}
+
+
+	[HttpPatch("{id}/toggle-complete")]
+	public async Task<IActionResult> ToggleComplete(int id)
+	{
+        var success = await _service.ToggleComplete(id);
+        if (!success) return NotFound();
+
+        return NoContent();
+	}
+
+	[HttpPatch("{id}/toggle-archive")]
+	public async Task<IActionResult> ToggleArchive(int id)
+	{
+        var success = await _service.ToggleArchive(id);
+        if (!success) return NotFound();
+
+        return NoContent();
+	}
 
 	[HttpDelete("{id}")]
 	public async Task<IActionResult> DeleteTodo(int id)
 	{
-		var todo = await _context.Todos.FindAsync(id);
+        var success = await _service.DeleteTodo(id);
+        if (!success) return NotFound();
 
-		if (todo == null)
-			return NotFound();
-
-		_context.Todos.Remove(todo);
-		await _context.SaveChangesAsync();
-
-		return NoContent();
+        return NoContent();
 	}
 }
