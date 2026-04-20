@@ -1,3 +1,5 @@
+using backend.Models.Enums;
+
 namespace backend.Models.Entities
 {
 	public class Habit
@@ -10,17 +12,12 @@ namespace backend.Models.Entities
 
 	    public string? Description { get; set; }
 
-	    public HabitFrequency Frequency { get; set; }
+	    public Frequency Frequency { get; set; }
 
 	    public int TargetCount { get; set; } = 1;
 
 	    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 	}
 
-	public enum HabitFrequency
-	{
-	    Daily,
-	    Weekly,
-	    Monthly
-	}
+
 }
