@@ -12,7 +12,7 @@ namespace backend.Models.Entities
 
 		public string? Description { get; set; }
 
-		public bool IsCompleted { get; set; } = false;
+		public TodoStatus Status { get; set; } = TodoStatus.NotStarted;
 
 		public bool IsArchived { get; set; } = false;
 

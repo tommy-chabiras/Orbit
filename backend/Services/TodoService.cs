@@ -11,14 +11,14 @@ namespace backend.Services
 		private readonly AppDbContext _context = context;
 		private readonly ICurrentUserService _currentUser = currentUser;
 
-		public async Task<List<Todo>> GetTodos(bool? isCompleted, bool? isArchived)
+		public async Task<List<Todo>> GetTodos(TodoStatus? status, bool? isArchived)
 		{
 			var userId = _currentUser.UserId;
 
 			var query = _context.Todos.Where(t => t.UserId == userId);
 
-			if (isCompleted.HasValue)
-				query = query.Where(t => t.IsCompleted == isCompleted.Value);
+			if (status.HasValue)
+				query = query.Where(t => t.Status == status.Value);
 
 			if (isArchived.HasValue)
 				query = query.Where(t => t.IsArchived == isArchived.Value);
@@ -47,7 +47,7 @@ namespace backend.Services
 				Description = dto.Description,
 				Deadline = dto.Deadline,
 				CreatedAt = DateTime.UtcNow,
-				IsCompleted = false,
+				Status = TodoStatus.NotStarted,
 				IsArchived = false,
 				UserId = _currentUser.UserId,
 			};
@@ -68,23 +68,23 @@ namespace backend.Services
 			if (dto.Description != null) todo.Description = dto.Description;
 			if (dto.Deadline.HasValue) todo.Deadline = dto.Deadline;
 			if (dto.IsArchived.HasValue) todo.IsArchived = dto.IsArchived.Value;
-			if (dto.IsCompleted.HasValue)
+			if (dto.Status.HasValue)
 			{
-				todo.IsCompleted = dto.IsCompleted.Value;
-				todo.CompletedAt = dto.IsCompleted.Value ? DateTime.UtcNow : null;
+				todo.Status = dto.Status.Value;
+				todo.CompletedAt = dto.Status.Value == TodoStatus.Completed ? DateTime.UtcNow : null;
 			}
 
 			await _context.SaveChangesAsync();
 			return true;
 		}
 
-		public async Task<bool> ToggleComplete(int id)
+		public async Task<bool> UpdateStatus(int id, TodoStatus status)
 		{
 			var todo = await GetTodo(id);
 			if (todo == null) return false;
 
-			todo.IsCompleted = !todo.IsCompleted;
-			todo.CompletedAt = todo.IsCompleted ? DateTime.UtcNow : null;
+			todo.Status = status;
+			todo.CompletedAt = status == TodoStatus.Completed ? DateTime.UtcNow : null;
 
 			await _context.SaveChangesAsync();
 			return true;

@@ -17,9 +17,5 @@ namespace backend.Models.Entities
 	    public int TargetCount { get; set; } = 1;
 
 	    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-	    public DateTime? CompletedAt { get; set; }
 	}
-
-
 }
