@@ -8,6 +8,5 @@ namespace backend.Models.Entities
 
 		public string PasswordHash { get; set; } = string.Empty;
 
-		public List<Todo> Todos { get; set; } = new();
 	}
 }

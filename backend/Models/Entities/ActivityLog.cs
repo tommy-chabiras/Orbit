@@ -12,7 +12,7 @@ namespace backend.Models.Entities
 
 		public int ActivityId { get; set; }
 
-		public ActivityAction ActivityAction { get; set; }
+		public LogAction LogAction { get; set; }
 
 		public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 	}

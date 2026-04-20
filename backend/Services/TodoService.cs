@@ -6,10 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-	public class TodoService(AppDbContext context, ICurrentUserService currentUser) : ITodoService
+	public class TodoService(AppDbContext context, ICurrentUserService currentUser, IActivityLogService activityLog) : ITodoService
 	{
 		private readonly AppDbContext _context = context;
 		private readonly ICurrentUserService _currentUser = currentUser;
+		private readonly IActivityLogService _activityLog = activityLog;
 
 		public async Task<List<Todo>> GetTodos(TodoStatus? status, bool? isArchived)
 		{
@@ -55,6 +56,9 @@ namespace backend.Services
 			_context.Todos.Add(todo);
 			await _context.SaveChangesAsync();
 
+			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, LogAction.Created);
+
+
 			return todo;
 		}
 
@@ -75,6 +79,10 @@ namespace backend.Services
 			}
 
 			await _context.SaveChangesAsync();
+
+			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, LogAction.Updated);
+
+
 			return true;
 		}
 
@@ -87,6 +95,10 @@ namespace backend.Services
 			todo.CompletedAt = status == TodoStatus.Completed ? DateTime.UtcNow : null;
 
 			await _context.SaveChangesAsync();
+
+			var action = status == TodoStatus.Completed ? LogAction.Completed : LogAction.Incomplete;
+			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, action);
+
 			return true;
 		}
 
@@ -98,6 +110,10 @@ namespace backend.Services
 			todo.IsArchived = !todo.IsArchived;
 
 			await _context.SaveChangesAsync();
+
+			var action = todo.IsArchived ? LogAction.Archived : LogAction.Unarchived;
+			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, action);
+
 			return true;
 		}
 
@@ -108,6 +124,9 @@ namespace backend.Services
 
 			_context.Todos.Remove(todo);
 			await _context.SaveChangesAsync();
+
+			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, LogAction.Deleted);
+
 			return true;
 		}
 	}
