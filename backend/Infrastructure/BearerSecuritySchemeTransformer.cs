@@ -1,30 +1,31 @@
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
-namespace backend.Infrastructure;
-
-public sealed class BearerSecuritySchemeTransformer : IOpenApiDocumentTransformer
+namespace backend.Infrastructure
 {
-	public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
+	public sealed class BearerSecuritySchemeTransformer : IOpenApiDocumentTransformer
 	{
-		document.Components ??= new OpenApiComponents();
-		document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-
-		document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+		public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
 		{
-			Type = SecuritySchemeType.Http,
-			Scheme = "bearer",
-			BearerFormat = "JWT",
-			In = ParameterLocation.Header,
-			Name = "Authorization"
-		};
+			document.Components ??= new OpenApiComponents();
+			document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
 
-		document.Security ??= new List<OpenApiSecurityRequirement>();
-		document.Security.Add(new OpenApiSecurityRequirement
-		{
-			[new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
-		});
+			document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+			{
+				Type = SecuritySchemeType.Http,
+				Scheme = "bearer",
+				BearerFormat = "JWT",
+				In = ParameterLocation.Header,
+				Name = "Authorization"
+			};
 
-		return Task.CompletedTask;
+			document.Security ??= new List<OpenApiSecurityRequirement>();
+			document.Security.Add(new OpenApiSecurityRequirement
+			{
+				[new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+			});
+
+			return Task.CompletedTask;
+		}
 	}
 }

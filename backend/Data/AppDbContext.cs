@@ -1,11 +1,12 @@
 
 using Microsoft.EntityFrameworkCore;
-using backend.Models;
+using backend.Models.Entities;
 
-namespace backend.Data;
-
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+namespace backend.Data
 {
-	public DbSet<Todo> Todos { get; set; }
-	public DbSet<User> Users { get; set; }
+	public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+	{
+		public DbSet<Todo> Todos { get; set; }
+		public DbSet<User> Users { get; set; }
+	}
 }

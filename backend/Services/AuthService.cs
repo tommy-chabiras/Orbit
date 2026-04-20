@@ -1,37 +1,38 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using backend.Models;
+using backend.Models.Entities;
 using Microsoft.IdentityModel.Tokens;
 
-namespace backend.Services;
-
-public class AuthService(IConfiguration config)
+namespace backend.Services
 {
-    private readonly IConfiguration _config = config;
+	public class AuthService(IConfiguration config)
+	{
+	    private readonly IConfiguration _config = config;
 
-	public string CreateToken(User user)
-    {
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.Username)
-        };
+		public string CreateToken(User user)
+	    {
+	        var claims = new[]
+	        {
+	            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+	            new Claim(ClaimTypes.Name, user.Username)
+	        };
 
-        var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(_config["Jwt:Key"]!)
-        );
+	        var key = new SymmetricSecurityKey(
+	            Encoding.UTF8.GetBytes(_config["Jwt:Key"]!)
+	        );
 
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+	        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var token = new JwtSecurityToken(
-            issuer: _config["Jwt:Issuer"],
-            audience: _config["Jwt:Audience"],
-            claims: claims,
-            expires: DateTime.UtcNow.AddDays(7),
-            signingCredentials: creds
-        );
+	        var token = new JwtSecurityToken(
+	            issuer: _config["Jwt:Issuer"],
+	            audience: _config["Jwt:Audience"],
+	            claims: claims,
+	            expires: DateTime.UtcNow.AddDays(7),
+	            signingCredentials: creds
+	        );
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
+	        return new JwtSecurityTokenHandler().WriteToken(token);
+	    }
+	}
 }

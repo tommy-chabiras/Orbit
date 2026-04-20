@@ -1,6 +1,7 @@
-namespace backend.DTOs;
-
-public class AuthResponseDto
+namespace backend.Models.Dtos.Auth
 {
-    public string Token { get; set; } = string.Empty;
+	public class AuthResponseDto
+	{
+	    public string Token { get; set; } = string.Empty;
+	}
 }

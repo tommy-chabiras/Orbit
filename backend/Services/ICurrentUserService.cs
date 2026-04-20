@@ -1,9 +1,10 @@
 using System.Security.Claims;
 
-namespace backend.Services;
-
-public interface ICurrentUserService
+namespace backend.Services
 {
-    int UserId { get; }
-    ClaimsPrincipal User { get; }
+	public interface ICurrentUserService
+	{
+	    int UserId { get; }
+	    ClaimsPrincipal User { get; }
+	}
 }

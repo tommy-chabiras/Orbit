@@ -1,16 +1,17 @@
-namespace backend.DTOs;
-
-public class UpdateTodoDto
+namespace backend.Models.Dtos.Todo
 {
-    public string? Title { get; set; }
+	public class UpdateTodoDto
+	{
+	    public string? Title { get; set; }
 
-    public int? Priority { get; set; }
+	    public int? Priority { get; set; }
 
-    public string? Description { get; set; }
+	    public string? Description { get; set; }
 
-    public bool? IsCompleted { get; set; }
+	    public bool? IsCompleted { get; set; }
 
-    public bool? IsArchived { get; set; }
+	    public bool? IsArchived { get; set; }
 
-    public DateTime? Deadline { get; set; }
+	    public DateTime? Deadline { get; set; }
+	}
 }
