@@ -2,7 +2,7 @@ using backend.Models.Enums;
 
 namespace backend.Models.Entities
 {
-	public class Habit
+	public class ChecklistEntry
 	{
 	    public int Id { get; set; }
 
@@ -17,6 +17,8 @@ namespace backend.Models.Entities
 	    public int TargetCount { get; set; } = 1;
 
 	    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+	    public DateTime? CompletedAt { get; set; }
 	}
 
 

@@ -1,6 +1,7 @@
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using backend.Models.Dtos.Todo;
+using backend.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers
@@ -13,13 +14,13 @@ namespace backend.Controllers
 	    private readonly ITodoService _service = service;
 
 	    [HttpGet]
-	    public async Task<ActionResult<List<TodoResponseDto>>> GetTodos(bool? isCompleted, bool? isArchived)
+	    public async Task<ActionResult<List<Todo>>> GetTodos(bool? isCompleted, bool? isArchived)
 	    {
 	        return await _service.GetTodos(isCompleted, isArchived);
 	    }
 
 	    [HttpGet("{id}")]
-	    public async Task<ActionResult<TodoResponseDto>> GetTodo(int id)
+	    public async Task<ActionResult<Todo>> GetTodo(int id)
 	    {
 	        var todo = await _service.GetTodo(id);
 	        if (todo == null) return NotFound();
@@ -28,7 +29,7 @@ namespace backend.Controllers
 	    }
 
 	    [HttpPost]
-	    public async Task<ActionResult<TodoResponseDto>> CreateTodo(CreateTodoDto dto)
+	    public async Task<ActionResult<Todo>> CreateTodo(CreateTodoDto dto)
 	    {
 	        var todo = await _service.CreateTodo(dto);
 	        return CreatedAtAction(nameof(GetTodo), new { id = todo.Id }, todo);
