@@ -1,4 +1,3 @@
-// Services/TodoService.cs
 using backend.Data;
 using backend.Models;
 using backend.DTOs;
@@ -8,123 +7,128 @@ namespace backend.Services;
 
 public class TodoService(AppDbContext context, ICurrentUserService currentUser) : ITodoService
 {
-	private readonly AppDbContext _context = context;
-	private readonly ICurrentUserService _currentUser = currentUser;
+    private readonly AppDbContext _context = context;
+    private readonly ICurrentUserService _currentUser = currentUser;
 
-	public async Task<List<Todo>> GetTodos(bool? isCompleted, bool? isArchived)
-	{
-		var userId = _currentUser.UserId;
+    private static TodoResponseDto ToDto(Todo todo) => new()
+    {
+        Id = todo.Id,
+        Title = todo.Title,
+        Priority = (int)todo.Priority,
+        Description = todo.Description,
+        IsCompleted = todo.IsCompleted,
+        IsArchived = todo.IsArchived,
+        CreatedAt = todo.CreatedAt,
+        CompletedAt = todo.CompletedAt,
+        Deadline = todo.Deadline,
+        UserId = todo.UserId
+    };
 
-		var query = _context.Todos
-			.Where(t => t.UserId == userId);
+    public async Task<List<TodoResponseDto>> GetTodos(bool? isCompleted, bool? isArchived)
+    {
+        var userId = _currentUser.UserId;
 
+        var query = _context.Todos.Where(t => t.UserId == userId);
 
-		if (isCompleted.HasValue)
-			query = query.Where(t => t.IsCompleted == isCompleted.Value);
+        if (isCompleted.HasValue)
+            query = query.Where(t => t.IsCompleted == isCompleted.Value);
 
-		if (isArchived.HasValue)
-			query = query.Where(t => t.IsArchived == isArchived.Value);
+        if (isArchived.HasValue)
+            query = query.Where(t => t.IsArchived == isArchived.Value);
 
-		return await query
-			.OrderByDescending(t => t.CreatedAt)
-			.ToListAsync();
-	}
+        var todos = await query
+            .OrderByDescending(t => t.CreatedAt)
+            .ToListAsync();
 
-	public async Task<Todo?> GetTodo(int id)
-	{
-		var userId = _currentUser.UserId;
+        return todos.Select(ToDto).ToList();
+    }
 
-		return await _context.Todos
-			.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
-	}
+    public async Task<TodoResponseDto?> GetTodo(int id)
+    {
+        var userId = _currentUser.UserId;
 
-	public async Task<Todo> CreateTodo(CreateTodoDto dto)
-	{
+        var todo = await _context.Todos
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
 
+        return todo == null ? null : ToDto(todo);
+    }
 
-		var todo = new Todo
-		{
-			Title = dto.Title,
-			Priority = Enum.IsDefined(dto.Priority)
-				? (Priority)dto.Priority
-				: Priority.Low,
-			Description = dto.Description,
-			Deadline = dto.Deadline,
-			CreatedAt = DateTime.UtcNow,
-			IsCompleted = false,
-			IsArchived = false,
-			UserId = _currentUser.UserId,
-		};
+    public async Task<TodoResponseDto> CreateTodo(CreateTodoDto dto)
+    {
+        var todo = new Todo
+        {
+            Title = dto.Title,
+            Priority = Enum.IsDefined(dto.Priority)
+                ? (Priority)dto.Priority
+                : Priority.Low,
+            Description = dto.Description,
+            Deadline = dto.Deadline,
+            CreatedAt = DateTime.UtcNow,
+            IsCompleted = false,
+            IsArchived = false,
+            UserId = _currentUser.UserId,
+        };
 
-		_context.Todos.Add(todo);
-		await _context.SaveChangesAsync();
+        _context.Todos.Add(todo);
+        await _context.SaveChangesAsync();
 
-		return todo;
-	}
+        return ToDto(todo);
+    }
 
-	public async Task<bool> UpdateTodo(int id, UpdateTodoDto dto)
-	{
-		var todo = await GetTodo(id);
-		if (todo == null) return false;
+    public async Task<bool> UpdateTodo(int id, UpdateTodoDto dto)
+    {
+        var todo = await _context.Todos
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == _currentUser.UserId);
+        if (todo == null) return false;
 
-		if (dto.Title != null)
-			todo.Title = dto.Title;
+        if (dto.Title != null) todo.Title = dto.Title;
+        if (dto.Priority.HasValue) todo.Priority = (Priority)dto.Priority.Value;
+        if (dto.Description != null) todo.Description = dto.Description;
+        if (dto.Deadline.HasValue) todo.Deadline = dto.Deadline;
+        if (dto.IsArchived.HasValue) todo.IsArchived = dto.IsArchived.Value;
+        if (dto.IsCompleted.HasValue)
+        {
+            todo.IsCompleted = dto.IsCompleted.Value;
+            todo.CompletedAt = dto.IsCompleted.Value ? DateTime.UtcNow : null;
+        }
 
-		if (dto.Priority.HasValue)
-			todo.Priority = (Priority)dto.Priority.Value;
+        await _context.SaveChangesAsync();
+        return true;
+    }
 
-		if (dto.Description != null)
-			todo.Description = dto.Description;
+    public async Task<bool> ToggleComplete(int id)
+    {
+        var todo = await _context.Todos
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == _currentUser.UserId);
+        if (todo == null) return false;
 
-		if (dto.Deadline.HasValue)
-			todo.Deadline = dto.Deadline;
+        todo.IsCompleted = !todo.IsCompleted;
+        todo.CompletedAt = todo.IsCompleted ? DateTime.UtcNow : null;
 
-		if (dto.IsArchived.HasValue)
-			todo.IsArchived = dto.IsArchived.Value;
+        await _context.SaveChangesAsync();
+        return true;
+    }
 
-		if (dto.IsCompleted.HasValue)
-		{
-			todo.IsCompleted = dto.IsCompleted.Value;
-			todo.CompletedAt = dto.IsCompleted.Value ? DateTime.UtcNow : null;
-		}
+    public async Task<bool> ToggleArchive(int id)
+    {
+        var todo = await _context.Todos
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == _currentUser.UserId);
+        if (todo == null) return false;
 
-		await _context.SaveChangesAsync();
-		return true;
-	}
+        todo.IsArchived = !todo.IsArchived;
 
-	public async Task<bool> ToggleComplete(int id)
-	{
-		var todo = await GetTodo(id);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 
-		if (todo == null) return false;
+    public async Task<bool> DeleteTodo(int id)
+    {
+        var todo = await _context.Todos
+            .FirstOrDefaultAsync(t => t.Id == id && t.UserId == _currentUser.UserId);
+        if (todo == null) return false;
 
-		todo.IsCompleted = !todo.IsCompleted;
-		todo.CompletedAt = todo.IsCompleted ? DateTime.UtcNow : null;
-
-		await _context.SaveChangesAsync();
-		return true;
-	}
-
-	public async Task<bool> ToggleArchive(int id)
-	{
-		var todo = await GetTodo(id);
-
-		if (todo == null) return false;
-
-		todo.IsArchived = !todo.IsArchived;
-
-		await _context.SaveChangesAsync();
-		return true;
-	}
-
-	public async Task<bool> DeleteTodo(int id)
-	{
-		var todo = await GetTodo(id);
-
-		if (todo == null) return false;
-
-		_context.Todos.Remove(todo);
-		await _context.SaveChangesAsync();
-		return true;
-	}
+        _context.Todos.Remove(todo);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 }
