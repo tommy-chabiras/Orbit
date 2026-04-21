@@ -4,19 +4,22 @@ const getToken = () => localStorage.getItem("token") ?? sessionStorage.getItem("
 
 export const api = {
 	get: (path: string) => {
-		fetch(`${BASE_URL}${path}`, {
+		return fetch(`${BASE_URL}${path}`, {
 			headers: { Authorization: `Bearer ${getToken()}` }
 		}).then(res => res.json())
 	},
 	post: (path: string, body?: any) => {
-		fetch(`${BASE_URL}${path}`, {
+		return fetch(`${BASE_URL}${path}`, {
 			method: "POST",
-			headers: { Authorization: `Bearer ${getToken()}` },
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${getToken()}`
+			},
 			body: body ? JSON.stringify(body) : undefined
 		}).then(res => res.json())
 	},
 	put: (path: string, body?: any) => {
-		fetch(`${BASE_URL}${path}`, {
+		return fetch(`${BASE_URL}${path}`, {
 			method: "PUT",
 			headers: {
 				"Content-Type": "application/json",
@@ -26,7 +29,7 @@ export const api = {
 		}).then(res => res.json())
 	},
 	delete: (path: string) => {
-		fetch(`${BASE_URL}${path}`, {
+		return fetch(`${BASE_URL}${path}`, {
 			method: 'DELETE',
 			headers: { Authorization: `Bearer ${getToken()}` }
 		})
@@ -46,3 +49,26 @@ export const register = (username: string, password: string) =>
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ username, password })
 	}).then(res => res.json())
+
+
+
+export const getChecklist = () => api.get("/checklist")
+export const getChecklistEntry = (id: number) => api.get(`/checklist/${id}`)
+export const createChecklistEntry = (body: any) => api.post("/checklist", body)
+export const updateChecklistEntry = (id: number, body: any) => api.put(`/checklist/${id}`, body)
+export const deleteChecklistEntry = (id: number) => api.delete(`/checklist/${id}`)
+
+export const completeEntry = (id: number) =>
+	fetch(`${BASE_URL}/checklist/${id}/complete`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			Authorization: `Bearer ${getToken()}`
+		}
+	})
+
+export const uncompleteEntry = (id: number) =>
+	fetch(`${BASE_URL}/checklist/${id}/uncomplete`, {
+		method: "DELETE",
+		headers: { Authorization: `Bearer ${getToken()}` }
+	})

@@ -13,32 +13,32 @@ namespace backend.Controllers
 	[Route("api/auth")]
 	public class AuthController(AppDbContext context, PasswordService passwordService, AuthService authService) : ControllerBase
 	{
-	    private readonly AppDbContext _context = context;
-	    private readonly PasswordService _passwordService = passwordService;
-	    private readonly AuthService _authService = authService;
+		private readonly AppDbContext _context = context;
+		private readonly PasswordService _passwordService = passwordService;
+		private readonly AuthService _authService = authService;
 
-	    [HttpPost("register")]
-	    public async Task<IActionResult> Register(RegisterDto dto)
-	    {
-	        var exists = await _context.Users
-	            .AnyAsync(u => u.Username == dto.Username);
+		[HttpPost("register")]
+		public async Task<IActionResult> Register(RegisterDto dto)
+		{
+			var exists = await _context.Users
+				.AnyAsync(u => u.Username == dto.Username);
 
-	        if (exists)
-	            return BadRequest("Username already exists");
+			if (exists)
+				return BadRequest("Username already exists");
 
-	        var user = new User
-	        {
-	            Username = dto.Username,
-	            PasswordHash = _passwordService.Hash(dto.Password)
-	        };
+			var user = new User
+			{
+				Username = dto.Username,
+				PasswordHash = _passwordService.Hash(dto.Password)
+			};
 
-	        _context.Users.Add(user);
-	        await _context.SaveChangesAsync();
+			_context.Users.Add(user);
+			await _context.SaveChangesAsync();
 
-	        var token = _authService.CreateToken(user);
+			var token = _authService.CreateToken(user);
 
-	        return Ok(new AuthResponseDto { Token = token });
-	    }
+			return Ok(new AuthResponseDto { Token = token });
+		}
 
 		[HttpPost("login")]
 		public async Task<IActionResult> Login(LoginDto dto)
@@ -50,10 +50,10 @@ namespace backend.Controllers
 
 			if (!_passwordService.Verify(dto.Password, user.PasswordHash))
 				return Unauthorized("Invalid Credentials");
-		
+
 			var token = _authService.CreateToken(user);
 
-			return Ok(new AuthResponseDto {Token = token});
+			return Ok(new AuthResponseDto { Token = token });
 		}
 
 	}
