@@ -1,6 +1,12 @@
-export type Frequency = "Daily" | "Weekly" | "Monthly"
+export type Frequency = 'Daily' | 'Weekly' | 'Monthly'
 
-export const FrequencyValue = {
+export const FrequencyLabel: Record<number, Frequency> = {
+  0: 'Daily',
+  1: 'Weekly',
+  2: 'Monthly'
+}
+
+export const FrequencyValue: Record<Frequency, number> = {
   Daily: 0,
   Weekly: 1,
   Monthly: 2
@@ -10,7 +16,7 @@ export type ChecklistEntry = {
 	id: number
 	title: string
 	description?: string
-	frequency: Frequency
+	frequency: number
 	targetCount: number
 	currentCount: number
 	isComplete: boolean

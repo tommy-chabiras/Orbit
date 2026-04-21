@@ -35,6 +35,7 @@ namespace backend.Controllers
 		[HttpPost]
 		public async Task<ActionResult<ChecklistEntryResponseDto>> CreateEntry(CreateChecklistEntryDto dto)
 		{
+			Console.WriteLine(dto);
 			var entry = await _service.CreateEntry(dto);
 
 			return CreatedAtAction(nameof(GetEntry), new { id = entry.Id }, entry);

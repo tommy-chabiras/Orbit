@@ -17,15 +17,30 @@ namespace backend.Services
 		private (DateTime start, DateTime end) GetPeriod(Frequency frequency)
 		{
 			var now = DateTime.UtcNow;
+
+			DateTime ToUtc(DateTime dt) => DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+
 			return frequency switch
 			{
-				Frequency.Daily => (now.Date, now.Date.AddDays(1)),
-				Frequency.Weekly => (now.Date.AddDays(-(int)now.DayOfWeek), now.Date.AddDays(7 - (int)now.DayOfWeek)),
-				Frequency.Monthly => (new DateTime(now.Year, now.Month, 1), new DateTime(now.Year, now.Month, 1).AddMonths(1)),
-				_ => (now.Date, now.Date.AddDays(1))
+				Frequency.Daily =>
+					(ToUtc(now.Date), ToUtc(now.Date.AddDays(1))),
+
+				Frequency.Weekly =>
+					(
+						ToUtc(now.Date.AddDays(-(int)now.DayOfWeek)),
+						ToUtc(now.Date.AddDays(7 - (int)now.DayOfWeek))
+					),
+
+				Frequency.Monthly =>
+					(
+						ToUtc(new DateTime(now.Year, now.Month, 1)),
+						ToUtc(new DateTime(now.Year, now.Month, 1).AddMonths(1))
+					),
+
+				_ =>
+					(ToUtc(now.Date), ToUtc(now.Date.AddDays(1)))
 			};
 		}
-
 		private async Task<ChecklistEntryResponseDto> ToDto(ChecklistEntry entry)
 		{
 			var (start, end) = GetPeriod(entry.Frequency);
