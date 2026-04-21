@@ -22,26 +22,64 @@ export default function Checklist() {
 	}, [])
 
 	const handleComplete = async (id: number) => {
-		const success = await completeEntry(id);
-		if (!success) return;
+		setEntries(prev =>
+			prev.map(entry =>
+				entry.id === id
+					? {
+						...entry,
+						currentCount: entry.currentCount + 1,
+						isComplete: entry.currentCount + 1 >= entry.targetCount
+					}
+					: entry
+			)
+		);
 
-		setEntries(prev => prev.map(entry =>
-			entry.id === id
-				? { ...entry, currentCount: entry.currentCount + 1, isComplete: entry.currentCount + 1 >= entry.targetCount }
-				: entry
-		))
-	}
+		const success = await completeEntry(id);
+
+		if (!success) {
+			setEntries(prev =>
+				prev.map(entry =>
+					entry.id === id
+						? {
+							...entry,
+							currentCount: Math.max(0, entry.currentCount - 1),
+							isComplete: false
+						}
+						: entry
+				)
+			);
+		}
+	};
 
 	const handleUncomplete = async (id: number) => {
+		setEntries(prev =>
+			prev.map(entry =>
+				entry.id === id
+					? {
+						...entry,
+						currentCount: Math.max(0, entry.currentCount - 1),
+						isComplete: false
+					}
+					: entry
+			)
+		);
+
 		const success = await uncompleteEntry(id);
-		if (!success) return;
-		
-		setEntries(prev => prev.map(entry =>
-			entry.id === id
-				? { ...entry, currentCount: entry.currentCount - 1, isComplete: false }
-				: entry
-		))
-	}
+
+		if (!success) {
+			setEntries(prev =>
+				prev.map(entry =>
+					entry.id === id
+						? {
+							...entry,
+							currentCount: entry.currentCount + 1,
+							isComplete: entry.currentCount + 1 >= entry.targetCount
+						}
+						: entry
+				)
+			);
+		}
+	};
 
 	const handleCreate = async () => {
 		if (!newTitle.trim()) return
