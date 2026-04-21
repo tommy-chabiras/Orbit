@@ -9,7 +9,7 @@ namespace backend.Controllers
 {
 	[Authorize]
 	[ApiController]
-	[Route("api/[controller]")]
+	[Route("api/todos")]
 	public class TodosController(ITodoService service) : ControllerBase
 	{
 		private readonly ITodoService _service = service;

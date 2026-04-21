@@ -11,7 +11,7 @@ namespace backend.Controllers
 
 	[Authorize]
 	[ApiController]
-	[Route("api/[controller]")]
+	[Route("api/checklist")]
 	public class ChecklistController(IChecklistService service) : ControllerBase
 	{
 		private readonly IChecklistService _service = service;

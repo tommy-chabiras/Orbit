@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace backend.Controllers
 {
 	[ApiController]
-	[Route("api/[controller]")]
+	[Route("api/auth")]
 	public class AuthController(AppDbContext context, PasswordService passwordService, AuthService authService) : ControllerBase
 	{
 	    private readonly AppDbContext _context = context;
