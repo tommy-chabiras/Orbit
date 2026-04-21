@@ -58,17 +58,25 @@ export const createChecklistEntry = (body: any) => api.post("/checklist", body)
 export const updateChecklistEntry = (id: number, body: any) => api.put(`/checklist/${id}`, body)
 export const deleteChecklistEntry = (id: number) => api.delete(`/checklist/${id}`)
 
-export const completeEntry = (id: number) =>
-	fetch(`${BASE_URL}/checklist/${id}/complete`, {
+export const completeEntry = async (id: number) => {
+	const res = await fetch(`${BASE_URL}/checklist/${id}/complete`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
 			Authorization: `Bearer ${getToken()}`
 		}
-	})
+	});
 
-export const uncompleteEntry = (id: number) =>
-	fetch(`${BASE_URL}/checklist/${id}/uncomplete`, {
+	return res.ok;
+};
+
+export const uncompleteEntry = async (id: number) => {
+	const res = await fetch(`${BASE_URL}/checklist/${id}/uncomplete`, {
 		method: "DELETE",
-		headers: { Authorization: `Bearer ${getToken()}` }
-	})
+		headers: {
+			Authorization: `Bearer ${getToken()}`
+		}
+	});
+
+	return res.ok;
+};

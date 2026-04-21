@@ -7,47 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-	public class ChecklistService(AppDbContext context, ICurrentUserService currentUser, IActivityLogService activityLog) : IChecklistService
+	public class ChecklistService(AppDbContext context, IUserService currentUser, IActivityLogService activityLog, ITimeService timeService) : IChecklistService
 	{
 		private readonly AppDbContext _context = context;
-		private readonly ICurrentUserService _currentUser = currentUser;
+		private readonly IUserService _currentUser = currentUser;
 		private readonly IActivityLogService _activityLog = activityLog;
+		private readonly ITimeService _timeService = timeService;
 
 
-		private (DateTime start, DateTime end) GetPeriod(Frequency frequency)
+		private ChecklistEntryResponseDto ToDto(ChecklistEntry entry, int currentCount)
 		{
-			var now = DateTime.UtcNow;
-
-			DateTime ToUtc(DateTime dt) => DateTime.SpecifyKind(dt, DateTimeKind.Utc);
-
-			return frequency switch
-			{
-				Frequency.Daily =>
-					(ToUtc(now.Date), ToUtc(now.Date.AddDays(1))),
-
-				Frequency.Weekly =>
-					(
-						ToUtc(now.Date.AddDays(-(int)now.DayOfWeek)),
-						ToUtc(now.Date.AddDays(7 - (int)now.DayOfWeek))
-					),
-
-				Frequency.Monthly =>
-					(
-						ToUtc(new DateTime(now.Year, now.Month, 1)),
-						ToUtc(new DateTime(now.Year, now.Month, 1).AddMonths(1))
-					),
-
-				_ =>
-					(ToUtc(now.Date), ToUtc(now.Date.AddDays(1)))
-			};
-		}
-		private async Task<ChecklistEntryResponseDto> ToDto(ChecklistEntry entry)
-		{
-			var (start, end) = GetPeriod(entry.Frequency);
-
-			var currentCount = await _context.ChecklistCompletions
-				.CountAsync(c => c.ChecklistEntryId == entry.Id && c.CompletedAt >= start && c.CompletedAt < end);
-
 			return new ChecklistEntryResponseDto
 			{
 				Id = entry.Id,
@@ -61,6 +30,32 @@ namespace backend.Services
 			};
 		}
 
+		private ChecklistEntryResponseDto ToDto(ChecklistEntry entry, int currentCount, bool isComplete)
+		{
+			return new ChecklistEntryResponseDto
+			{
+				Id = entry.Id,
+				Title = entry.Title,
+				Description = entry.Description,
+				Frequency = entry.Frequency,
+				TargetCount = entry.TargetCount,
+				CurrentCount = currentCount,
+				IsComplete = isComplete,
+				CreatedAt = entry.CreatedAt
+			};
+		}
+
+		private Task<int> GetCompletionCountAsync(int userId, int entryId, DateTime startUtc, DateTime endUtc)
+		{
+			return _context.ChecklistCompletions
+				.CountAsync(c =>
+					c.UserId == userId &&
+					c.ChecklistEntryId == entryId &&
+					c.CompletedAt >= startUtc &&
+					c.CompletedAt < endUtc
+				);
+		}
+
 		public async Task<List<ChecklistEntryResponseDto>> GetEntries()
 		{
 			var userId = _currentUser.UserId;
@@ -70,23 +65,50 @@ namespace backend.Services
 				.OrderByDescending(e => e.CreatedAt)
 				.ToListAsync();
 
-			var result = new List<ChecklistEntryResponseDto>();
-			foreach (var entry in entries)
-			{
-				result.Add(await ToDto(entry));
-			}
+			if (!entries.Any())
+				return new List<ChecklistEntryResponseDto>();
 
-			return result;
+			var periods = entries.ToDictionary(
+				e => e.Id,
+				e => _timeService.GetPeriod(e.Frequency)
+			);
+
+			var minStart = periods.Min(p => p.Value.startUtc);
+			var maxEnd = periods.Max(p => p.Value.endUtc);
+
+			var completions = await _context.ChecklistCompletions
+				.Where(c => c.UserId == userId &&
+							c.CompletedAt >= minStart &&
+							c.CompletedAt < maxEnd)
+				.ToListAsync();
+
+			var grouped = completions
+				.GroupBy(c => c.ChecklistEntryId)
+				.ToDictionary(g => g.Key, g => g.Count());
+
+			return entries.Select(entry =>
+			{
+				var (start, end) = periods[entry.Id];
+
+				var count = grouped.TryGetValue(entry.Id, out var c) ? c : 0;
+
+				return ToDto(entry, count);
+			}).ToList();
 		}
 
 		public async Task<ChecklistEntryResponseDto?> GetEntry(int id)
 		{
 			var userId = _currentUser.UserId;
 
+
 			var entry = await _context.ChecklistEntries
 				.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
+			if (entry == null) return null;
 
-			return entry == null ? null : await ToDto(entry);
+			var (start, end) = _timeService.GetPeriod(entry.Frequency);
+			var count = await GetCompletionCountAsync(userId, id, start, end);
+
+			return ToDto(entry, count);
 		}
 
 		public async Task<ChecklistEntryResponseDto> CreateEntry(CreateChecklistEntryDto dto)
@@ -106,8 +128,7 @@ namespace backend.Services
 
 			await _activityLog.Log(_currentUser.UserId, ActivityType.ChecklistEntry, entry.Id, LogAction.Created);
 
-			return await ToDto(entry);
-
+			return ToDto(entry, 0, false);
 		}
 
 
@@ -152,10 +173,9 @@ namespace backend.Services
 
 			if (entry == null) return false;
 
-			var (start, end) = GetPeriod(entry.Frequency);
+			var (start, end) = _timeService.GetPeriod(entry.Frequency);
 
-			var currentCount = await _context.ChecklistCompletions
-				.CountAsync(c => c.ChecklistEntryId == id && c.CompletedAt >= start && c.CompletedAt < end);
+			var currentCount = await GetCompletionCountAsync(_currentUser.UserId, id, start, end);
 
 			if (currentCount >= entry.TargetCount) return false;
 
@@ -179,7 +199,18 @@ namespace backend.Services
 				.FirstOrDefaultAsync(e => e.Id == id && e.UserId == _currentUser.UserId);
 			if (entry == null) return false;
 
-			var (start, end) = GetPeriod(entry.Frequency);
+			var (start, end) = _timeService.GetPeriod(entry.Frequency);
+
+			var currentCount = await GetCompletionCountAsync(
+				_currentUser.UserId,
+				id,
+				start,
+				end
+			);
+
+			if (currentCount <= 0)
+				return false;
+
 
 			var last = await _context.ChecklistCompletions
 				.Where(c => c.ChecklistEntryId == id && c.CompletedAt >= start && c.CompletedAt < end)

@@ -9,18 +9,19 @@ using backend.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
-
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddScoped<ITodoService, TodoService>();
-
-builder.Services.AddScoped<IChecklistService, ChecklistService>();
+builder.Services.AddScoped<ITimeService, TimeService>();
 
 builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
+
+builder.Services.AddScoped<ITodoService, TodoService>();
+builder.Services.AddScoped<IChecklistService, ChecklistService>();
+
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(

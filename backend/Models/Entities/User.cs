@@ -8,5 +8,6 @@ namespace backend.Models.Entities
 
 		public string PasswordHash { get; set; } = string.Empty;
 
+		public string TimeZoneId { get; set; } = "America/Toronto";
 	}
 }

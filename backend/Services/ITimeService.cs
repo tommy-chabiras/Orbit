@@ -1,0 +1,12 @@
+using backend.Models.Enums;
+
+
+namespace backend.Services
+{
+	public interface ITimeService
+	{
+		DateTime UtcNow { get; }
+
+		(DateTime startUtc, DateTime endUtc) GetPeriod(Frequency frequency);
+	}
+}

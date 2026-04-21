@@ -6,10 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-	public class TodoService(AppDbContext context, ICurrentUserService currentUser, IActivityLogService activityLog) : ITodoService
+	public class TodoService(AppDbContext context, IUserService currentUser, IActivityLogService activityLog) : ITodoService
 	{
 		private readonly AppDbContext _context = context;
-		private readonly ICurrentUserService _currentUser = currentUser;
+		private readonly IUserService _currentUser = currentUser;
 		private readonly IActivityLogService _activityLog = activityLog;
 
 		public async Task<List<Todo>> GetTodos(TodoStatus? status, bool? isArchived)

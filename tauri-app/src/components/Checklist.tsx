@@ -22,7 +22,9 @@ export default function Checklist() {
 	}, [])
 
 	const handleComplete = async (id: number) => {
-		await completeEntry(id)
+		const success = await completeEntry(id);
+		if (!success) return;
+
 		setEntries(prev => prev.map(entry =>
 			entry.id === id
 				? { ...entry, currentCount: entry.currentCount + 1, isComplete: entry.currentCount + 1 >= entry.targetCount }
@@ -31,7 +33,9 @@ export default function Checklist() {
 	}
 
 	const handleUncomplete = async (id: number) => {
-		await uncompleteEntry(id)
+		const success = await uncompleteEntry(id);
+		if (!success) return;
+		
 		setEntries(prev => prev.map(entry =>
 			entry.id === id
 				? { ...entry, currentCount: entry.currentCount - 1, isComplete: false }
