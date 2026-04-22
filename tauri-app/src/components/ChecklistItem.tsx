@@ -1,3 +1,4 @@
+import { forwardRef } from 'react'
 import styles from './ChecklistItem.module.css'
 import { ChecklistEntry, FrequencyLabel } from '../types/checklist'
 
@@ -7,9 +8,9 @@ type Props = {
 	onUncomplete: (id: number) => void
 }
 
-export default function ChecklistItem({ entry, onComplete, onUncomplete }: Props) {
+const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, onUncomplete }, ref) => {
 	return (
-		<div className={`${styles.item} ${entry.isComplete ? styles.completed : ''}`}>
+		<div ref={ref} className={`${styles.item} ${entry.isComplete ? styles.completed : ''}`}>
 			<div className={styles.left}>
 				{entry.targetCount === 1 ? (
 					<input
@@ -34,4 +35,6 @@ export default function ChecklistItem({ entry, onComplete, onUncomplete }: Props
 			</div>
 		</div>
 	)
-}
+})
+
+export default ChecklistItem

@@ -75,6 +75,13 @@ namespace backend.Controllers
 
 			return NoContent();
 		}
+
+		[HttpPut("order")]
+		public async Task<IActionResult> UpdateOrder([FromBody] List<int> orderedIds)
+		{
+			await _service.UpdateOrder(orderedIds);
+			return NoContent();
+		}
 	}
 
 

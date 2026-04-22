@@ -1,10 +1,36 @@
-import { useState, useEffect } from "react"
-import { getChecklist, completeEntry, uncompleteEntry, createChecklistEntry } from "../lib/api"
+import { useState, useEffect, useRef } from "react"
+import { getChecklist, completeEntry, uncompleteEntry, createChecklistEntry, updateChecklistOrder } from "../lib/api"
 import { ChecklistEntry, Frequency, FrequencyValue } from "../types/checklist"
 import styles from "./Checklist.module.css"
 import ChecklistItem from "./ChecklistItem"
+import { useSortable } from "@dnd-kit/react/sortable"
+import { DragDropProvider } from "@dnd-kit/react"
+import { move } from '@dnd-kit/helpers'
+
+type SortableProps = {
+	entry: ChecklistEntry
+	index: number
+	onComplete: (id: number) => void
+	onUncomplete: (id: number) => void
+}
+
+function SortableItem({ entry, index, onComplete, onUncomplete }: SortableProps) {
+	const { ref } = useSortable({ id: entry.id, index })
+
+	return (
+		<ChecklistItem
+			ref={ref}
+			entry={entry}
+			onComplete={onComplete}
+			onUncomplete={onUncomplete}
+		/>
+	)
+}
 
 export default function Checklist() {
+
+
+
 	const [entries, setEntries] = useState<ChecklistEntry[]>([])
 	const [loading, setLoading] = useState(true)
 	const [newTitle, setNewTitle] = useState("")
@@ -51,6 +77,7 @@ export default function Checklist() {
 		}
 	};
 
+
 	const handleUncomplete = async (id: number) => {
 		setEntries(prev =>
 			prev.map(entry =>
@@ -94,6 +121,8 @@ export default function Checklist() {
 		fetchEntries()
 	}
 
+	const prevOrder = useRef<number[]>([])
+
 	if (loading) return <p>Loading...</p>
 
 	return (
@@ -130,15 +159,27 @@ export default function Checklist() {
 
 				<button onClick={handleCreate} className={styles.button}>Add</button>
 			</div>
-
-			{entries.map(entry => (
-				<ChecklistItem
-					key={entry.id}
-					entry={entry}
-					onComplete={handleComplete}
-					onUncomplete={handleUncomplete}
-				/>
-			))}
+			<DragDropProvider
+				onDragOver={(event: any) => {
+					if (!event.operation.source || !event.operation.target) return
+					setEntries(prev => move(prev, event))
+				}}
+				onDragEnd={() => {
+					const newOrder = entries.map(e => e.id)
+					updateChecklistOrder(newOrder)
+					prevOrder.current = newOrder
+				}}
+			>
+				{entries.map((entry, index) => (
+					<SortableItem
+						key={entry.id}
+						entry={entry}
+						index={index}
+						onComplete={handleComplete}
+						onUncomplete={handleUncomplete}
+					/>
+				))}
+			</DragDropProvider>
 		</div>
 	)
 }

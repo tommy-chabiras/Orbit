@@ -62,7 +62,7 @@ namespace backend.Services
 
 			var entries = await _context.ChecklistEntries
 				.Where(e => e.UserId == userId)
-				.OrderByDescending(e => e.CreatedAt)
+				.OrderBy(e => e.Order)
 				.ToListAsync();
 
 			if (!entries.Any())
@@ -225,6 +225,23 @@ namespace backend.Services
 			await _activityLog.Log(_currentUser.UserId, ActivityType.ChecklistEntry, id, LogAction.Incomplete);
 
 			return true;
+		}
+
+
+		public async Task UpdateOrder(List<int> orderedIds)
+		{
+			var userId = _currentUser.UserId;
+			var entries = await _context.ChecklistEntries
+				.Where(e => e.UserId == userId)
+				.ToListAsync();
+
+			for (int i = 0; i < orderedIds.Count; i++)
+			{
+				var entry = entries.FirstOrDefault(e => e.Id == orderedIds[i]);
+				if (entry != null) entry.Order = i;
+			}
+
+			await _context.SaveChangesAsync();
 		}
 	}
 }

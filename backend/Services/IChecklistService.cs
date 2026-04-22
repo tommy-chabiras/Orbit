@@ -11,4 +11,5 @@ public interface IChecklistService
 	Task<bool> DeleteEntry(int id);
 	Task<bool> LogCompletion(int id);
 	Task<bool> RemoveLastCompletion(int id);
+	Task UpdateOrder(List<int> orderedIds);
 }

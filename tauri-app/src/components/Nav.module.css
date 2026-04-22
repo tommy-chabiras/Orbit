@@ -1,0 +1,53 @@
+.trigger {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 20px;
+	height: 100vh;
+	z-index: 100;
+}
+
+.nav {
+	display: flex;
+	flex-direction: column;
+	width: 200px;
+	height: 100vh;
+	background: #141414;
+	padding: 1.5rem 1rem;
+	gap: 0.25rem;
+	position: fixed;
+	left: 0;
+	top: 0;
+	transform: translateX(-100%);
+	transition: transform 0.25s ease;
+	z-index: 99;
+}
+
+.navVisible {
+	transform: translateX(0);
+}
+
+.navItem {
+	display: flex;
+	align-items: center;
+	padding: 0.6rem 1rem;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	color: #888;
+	font-size: 0.9rem;
+	cursor: pointer;
+	text-align: left;
+	transition: background 0.15s, color 0.15s;
+}
+
+.navItem:hover {
+	background: #1e1e1e;
+	color: #fff;
+}
+
+.active {
+	background: #1e1e1e;
+	color: #fff;
+	font-weight: 500;
+}

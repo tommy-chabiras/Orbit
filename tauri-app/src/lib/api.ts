@@ -80,3 +80,9 @@ export const uncompleteEntry = async (id: number) => {
 
 	return res.ok;
 };
+
+export const updateChecklistOrder = (orderedIds: number[]) => {
+
+	console.log("apple")
+	return api.put('/checklist/order', orderedIds)
+}

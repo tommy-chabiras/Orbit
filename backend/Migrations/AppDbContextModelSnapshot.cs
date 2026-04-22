@@ -93,6 +93,9 @@ namespace backend.Migrations
                     b.Property<int>("Frequency")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TargetCount")
                         .HasColumnType("integer");
 
