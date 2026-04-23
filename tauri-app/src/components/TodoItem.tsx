@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import styles from './TodoItem.module.css'
 import { PriorityLabel, Status, StatusLabel, Todo } from '../types/todo'
 
@@ -17,6 +17,8 @@ const formatDate = (date: string) =>
 
 
 const TodoItem = forwardRef<HTMLDivElement, Props>(({ todo, onStatusChange, onDelete }, ref) => {
+	const [expanded, setExpanded] = useState(false);
+
 	return (
 		<div ref={ref} className={`${styles.item}`}>
 			<div className={styles.left}>
@@ -30,7 +32,12 @@ const TodoItem = forwardRef<HTMLDivElement, Props>(({ todo, onStatusChange, onDe
 			<div>
 
 				{todo.description && (
-					<p className={styles.description}>{todo.description}</p>
+					<p
+						className={`${styles.description} ${!expanded ? styles.collapsed : ''}`}
+						onClick={() => setExpanded(prev => !prev)}
+					>
+						{todo.description}
+					</p>
 				)}
 			</div>
 			<div>

@@ -67,7 +67,17 @@
 
 
 .description {
+	flex: 1;
+	min-width: 0;
 	margin: 0;
 	font-size: 0.8rem;
 	color: #666;
+
+	word-break: break-word;
+	overflow-wrap: anywhere;
+}
+
+.collapsed {
+	max-height: 2.4em;
+	overflow: hidden;
 }
