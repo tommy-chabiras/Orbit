@@ -17,26 +17,30 @@ const formatDate = (date: string) =>
 
 
 const TodoItem = forwardRef<HTMLDivElement, Props>(({ todo, onStatusChange, onDelete }, ref) => {
-	console.log(todo)
 	return (
 		<div ref={ref} className={`${styles.item}`}>
 			<div className={styles.left}>
 
 				<p className={styles.title}>{todo.title}</p>
 				<p className={styles.priority}>{PriorityLabel[todo.priority]}</p>
-				{todo.description && (
-					<p className={styles.description}>{todo.description}</p>
-				)}
 				<p className={styles.status}>{StatusLabel[todo.status]}</p>
 
 				<p className={styles.deadline}>{todo.deadline ? formatDate(todo.deadline) : 'No deadline'}</p>
 			</div>
-			<button
-				className={styles.deleteButton}
-				onClick={() => onDelete(todo.id)}
-			>
-				Delete
-			</button>
+			<div>
+
+				{todo.description && (
+					<p className={styles.description}>{todo.description}</p>
+				)}
+			</div>
+			<div>
+				<button
+					className={styles.deleteButton}
+					onClick={() => onDelete(todo.id)}
+				>
+					Delete
+				</button>
+			</div>
 		</div>
 	)
 })

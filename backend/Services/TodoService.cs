@@ -25,7 +25,7 @@ namespace backend.Services
 				query = query.Where(t => t.IsArchived == isArchived.Value);
 
 			return await query
-				.OrderByDescending(t => t.CreatedAt)
+				.OrderBy(t => t.Order)
 				.ToListAsync();
 		}
 
