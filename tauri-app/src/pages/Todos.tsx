@@ -1,6 +1,18 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Priority, PriorityLabel, Status, Todo } from "../types/todo";
 import styles from "./Todos.module.css";
+import { DragDropProvider } from "@dnd-kit/react"
+import { createTodo, deleteTodo, getTodos, updateStatus, updateTodosOrder } from "../lib/api";
+import { move } from "@dnd-kit/helpers";
+import TodoItem from "../components/TodoItem";
+import { useSortable } from "@dnd-kit/react/sortable";
+
+type SortableProps = {
+	todo: Todo
+	index: number
+	onStatusChange: (id: number, status: Status) => void
+	onDelete: (id: number) => void
+}
 
 export default function Todos() {
 	const [todos, setTodos] = useState<Todo[]>([]);
@@ -10,9 +22,13 @@ export default function Todos() {
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState("");
 	const [priority, setPriority] = useState<Priority>(Priority.Low);
-	const [deadline, setDeadline] = useState("");
+	const [deadline, setDeadline] = useState<string | null>(null);
 
 	const formRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		fetchEntries()
+	}, [])
 
 	const handleBlur = (e: React.FocusEvent) => {
 		if (formRef.current && !formRef.current.contains(e.relatedTarget as Node)) {
@@ -20,15 +36,70 @@ export default function Todos() {
 		}
 	}
 
-	function handleCreate() {
-		if (!title.trim()) return
-
-		setTitle("")
-		setDescription("")
-		setPriority(Priority.Low)
-		setDeadline("")
-		setExpanded(false)
+	const fetchEntries = async () => {
+		const data = await getTodos()
+		if (data) setTodos(data)
+		setLoading(false)
 	}
+
+	const handleDelete = async (id: number) => {
+		const prev = todos;
+		setTodos(prev => prev.filter(t => t.id !== id));
+
+		const success = await deleteTodo(id);
+
+		if (!success) {
+			setTodos(prev);
+		}
+	}
+
+	const handleStatusUpdate = async (id: number, status: Status) => {
+
+
+
+		const success = await updateStatus(id, status);
+
+		if (!success) {
+
+		}
+	};
+
+	const handleCreate = async () => {
+		if (!title.trim()) return;
+
+		const newTodo = await createTodo({
+			title,
+			priority,
+			deadline,
+
+		});
+
+		setTodos(prev => [...prev, newTodo]);
+
+		setTitle("");
+		setDescription("");
+		setPriority(Priority.Low);
+		setDeadline(null);
+		setExpanded(false);
+	}
+
+	const prevOrder = useRef<number[]>([]);
+
+
+	function SortableItem({ todo, index, onStatusChange, onDelete }: SortableProps) {
+		const { ref } = useSortable({ id: todo.id, index })
+
+		return (
+			<TodoItem
+				ref={ref}
+				todo={todo}
+				onStatusChange={onStatusChange}
+				onDelete={onDelete}
+			/>
+		)
+	}
+
+	if (loading) return <p>Loading...</p>;
 
 	return (
 		<div className={styles.container}>
@@ -89,9 +160,9 @@ export default function Todos() {
 								<label htmlFor="deadline">Deadline (optional)</label>
 								<input
 									id="deadline"
-									type="datetime-local"
-									value={deadline}
-									onChange={e => setDeadline(e.target.value)}
+									type="date"
+									value={deadline ?? ""}
+									onChange={e => setDeadline(e.target.value || null)}
 									className={styles.input}
 									tabIndex={4}
 								/>
@@ -99,6 +170,29 @@ export default function Todos() {
 						</div>
 					</div>
 				)}
+			</div>
+			<div>
+				<DragDropProvider
+					onDragOver={(event: any) => {
+						if (!event.operation.source || !event.operation.target) return
+						setTodos(prev => move(prev, event))
+					}}
+					onDragEnd={() => {
+						const newOrder = todos.map(e => e.id)
+						updateTodosOrder(newOrder)
+						prevOrder.current = newOrder
+					}}
+				>
+					{todos.map((todo, index) => (
+						<SortableItem
+							key={todo.id}
+							todo={todo}
+							index={index}
+							onStatusChange={handleStatusUpdate}
+							onDelete={handleDelete}
+						/>
+					))}
+				</DragDropProvider>
 			</div>
 		</div>
 	)

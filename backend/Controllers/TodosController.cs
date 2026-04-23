@@ -30,7 +30,7 @@ namespace backend.Controllers
 		}
 
 		[HttpPost]
-		public async Task<ActionResult<Todo>> CreateTodo(CreateTodoDto dto)
+		public async Task<ActionResult<Todo>> CreateTodo([FromBody] CreateTodoDto dto)
 		{
 			var todo = await _service.CreateTodo(dto);
 			return CreatedAtAction(nameof(GetTodo), new { id = todo.Id }, todo);
@@ -69,6 +69,13 @@ namespace backend.Controllers
 			var success = await _service.DeleteTodo(id);
 			if (!success) return NotFound();
 
+			return NoContent();
+		}
+
+		[HttpPut("order")]
+		public async Task<IActionResult> UpdateOrder([FromBody] List<int> orderedIds)
+		{
+			await _service.UpdateOrder(orderedIds);
 			return NoContent();
 		}
 	}

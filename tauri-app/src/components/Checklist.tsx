@@ -79,13 +79,13 @@ export default function Checklist() {
 		}
 	};
 	const handleDelete = async (id: number) => {
-		const prev = entries
-		setEntries(prev => prev.filter(e => e.id !== id))
+		const prev = entries;
+		setEntries(prev => prev.filter(e => e.id !== id));
 
-		const success = await deleteChecklistEntry(id)
+		const success = await deleteChecklistEntry(id);
 
 		if (!success) {
-			setEntries(prev) // rollback
+			setEntries(prev) ;
 		}
 	}
 
@@ -120,23 +120,23 @@ export default function Checklist() {
 	};
 
 	const handleCreate = async () => {
-		if (!newTitle.trim()) return
+		if (!newTitle.trim()) return;
 		const newEntry = await createChecklistEntry({
 			title: newTitle,
 			frequency: FrequencyValue[frequency],
 			targetCount
-		})
-		setEntries(prev => [...prev, newEntry])
-		console.log(entries);
+		});
+		setEntries(prev => [...prev, newEntry]);
 
-		setNewTitle("")
-		setFrequency('Daily')
-		setTargetCount(1)
+
+		setNewTitle("");
+		setFrequency('Daily');
+		setTargetCount(1);
 	}
 
-	const prevOrder = useRef<number[]>([])
+	const prevOrder = useRef<number[]>([]);
 
-	if (loading) return <p>Loading...</p>
+	if (loading) return <p>Loading...</p>;
 
 	return (
 		<div className={styles.container}>
