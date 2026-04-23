@@ -1,88 +1,77 @@
-const BASE_URL = "http://localhost:5187/api";
+import axios from "axios";
 
-const getToken = () => localStorage.getItem("token") ?? sessionStorage.getItem("token")
+const api = axios.create({
+	baseURL: "http://localhost:5187/api"
+})
 
-export const api = {
-	get: (path: string) => {
-		return fetch(`${BASE_URL}${path}`, {
-			headers: { Authorization: `Bearer ${getToken()}` }
-		}).then(res => res.json())
-	},
-	post: (path: string, body?: any) => {
-		return fetch(`${BASE_URL}${path}`, {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${getToken()}`
-			},
-			body: body ? JSON.stringify(body) : undefined
-		}).then(res => res.json())
-	},
-	put: (path: string, body?: any) => {
-		return fetch(`${BASE_URL}${path}`, {
-			method: "PUT",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${getToken()}`
-			},
-			body: JSON.stringify(body)
-		}).then(res => res.json())
-	},
-	delete: (path: string) => {
-		return fetch(`${BASE_URL}${path}`, {
-			method: 'DELETE',
-			headers: { Authorization: `Bearer ${getToken()}` }
-		})
-	}
-}
+api.interceptors.request.use((config) => {
+	const token = localStorage.getItem("token") ?? sessionStorage.getItem("token");
+	if (token) config.headers.Authorization = `Bearer ${token}`;
+	return config;
+})
 
 export const login = (username: string, password: string) =>
-	fetch(`${BASE_URL}/auth/login`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ username, password })
-	}).then(res => res.json())
+	api.post("/auth/login", { username, password }).then(res => res.data);
 
 export const register = (username: string, password: string) =>
-	fetch(`${BASE_URL}/auth/register`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ username, password })
-	}).then(res => res.json())
+	api.post("/auth/register", { username, password }).then(res => res.data);
 
 
-
-export const getChecklist = () => api.get("/checklist")
-export const getChecklistEntry = (id: number) => api.get(`/checklist/${id}`)
-export const createChecklistEntry = (body: any) => api.post("/checklist", body)
-export const updateChecklistEntry = (id: number, body: any) => api.put(`/checklist/${id}`, body)
+// checklist
+export const getChecklist = () => api.get("/checklist").then(res => res.data)
+export const getChecklistEntry = (id: number) => api.get(`/checklist/${id}`).then(res => res.data)
+export const createChecklistEntry = (body: any) => api.post("/checklist", body).then(res => res.data)
+export const updateChecklistEntry = (id: number, body: any) => api.put(`/checklist/${id}`, body).then(res => res.data)
 export const deleteChecklistEntry = (id: number) => api.delete(`/checklist/${id}`)
 
 export const completeEntry = async (id: number) => {
-	const res = await fetch(`${BASE_URL}/checklist/${id}/complete`, {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json",
-			Authorization: `Bearer ${getToken()}`
-		}
-	});
-
-	return res.ok;
-};
+	try {
+		await api.post(`/checklist/${id}/complete`);
+		return true;
+	} catch {
+		return false;
+	}
+}
 
 export const uncompleteEntry = async (id: number) => {
-	const res = await fetch(`${BASE_URL}/checklist/${id}/uncomplete`, {
-		method: "DELETE",
-		headers: {
-			Authorization: `Bearer ${getToken()}`
-		}
-	});
+	try {
+		await api.delete(`/checklist/${id}/uncomplete`);
+		return true;
+	} catch {
+		return false;
+	}
+}
 
-	return res.ok;
-};
+export const updateChecklistOrder = (orderedIds: number[]) =>
+	api.put("/checklist/order", orderedIds);
 
-export const updateChecklistOrder = (orderedIds: number[]) => {
 
-	console.log("apple")
-	return api.put('/checklist/order', orderedIds)
+
+// Todos
+export const getTodos = () => {
+	api.get("/todos").then(res => res.data);
+}
+
+export const getTodo = (id: number) => {
+	api.get(`/todos/${id}`).then(res => res.data);
+}
+
+export const createTodo = (body: any) => {
+	api.post("/todos", body).then(res => res.data);
+}
+
+export const updateTodo = (id: number, body: any) => {
+	api.put(`/todos/${id}`, body).then(res => res.data);
+}
+
+export const updateStatus = (id: number, status: number) => {
+	api.patch(`/todos/${id}/status`, status);
+}
+
+export const toggleArchive = (id: number) => {
+	api.patch(`/todos/${id}/toggle-archive`);
+}
+
+export const deleteTodo = (id: number) => {
+	api.delete(`/todos/${id}`);
 }

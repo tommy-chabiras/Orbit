@@ -1,0 +1,73 @@
+.container {
+	padding: 1.5rem;
+}
+
+.title {
+	font-size: 1.5rem;
+	font-weight: bold;
+	margin-bottom: 1rem;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin-bottom: 1.5rem;
+	background: #1e1e1e;
+	padding: 1rem;
+	border-radius: 8px;
+}
+
+.mainRow {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.expanded {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.row {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.input {
+	flex: 1;
+	padding: 0.5rem;
+	border: 1px solid #333;
+	border-radius: 6px;
+	background: #2a2a2a;
+	color: #fff;
+	font-size: 0.9rem;
+}
+
+.select {
+	padding: 0.5rem;
+	border: 1px solid #333;
+	border-radius: 6px;
+	background: #2a2a2a;
+	color: #fff;
+	font-size: 0.9rem;
+}
+
+.button {
+	padding: 0.5rem 1rem;
+	border: none;
+	border-radius: 6px;
+	background: #6c63ff;
+	color: #fff;
+	cursor: pointer;
+	font-size: 0.9rem;
+}
+
+.fieldCon {
+	display: flex;
+	flex-direction: column;
+}
+
+.button:hover, .button:focus {
+	background: #5a52d5;
+}

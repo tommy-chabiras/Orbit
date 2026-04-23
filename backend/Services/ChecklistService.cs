@@ -113,6 +113,12 @@ namespace backend.Services
 
 		public async Task<ChecklistEntryResponseDto> CreateEntry(CreateChecklistEntryDto dto)
 		{
+			var maxOrder = await _context.ChecklistEntries
+				.Where(e => e.UserId == _currentUser.UserId)
+				.Select(e => (int?)e.Order)
+				.MaxAsync() ?? -1;
+
+
 			var entry = new ChecklistEntry
 			{
 				Title = dto.Title,
@@ -120,7 +126,8 @@ namespace backend.Services
 				Frequency = dto.Frequency,
 				TargetCount = dto.TargetCount,
 				CreatedAt = DateTime.UtcNow,
-				UserId = _currentUser.UserId
+				UserId = _currentUser.UserId,
+				Order = maxOrder + 1
 			};
 
 			_context.ChecklistEntries.Add(entry);
@@ -153,11 +160,24 @@ namespace backend.Services
 
 		public async Task<bool> DeleteEntry(int id)
 		{
+			var userId = _currentUser.UserId;
+
 			var entry = await _context.ChecklistEntries
-				.FirstOrDefaultAsync(e => e.Id == id && e.UserId == _currentUser.UserId);
+				.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
 			if (entry == null) return false;
 
 			_context.ChecklistEntries.Remove(entry);
+
+			var entries = await _context.ChecklistEntries
+				.Where(e => e.UserId == userId)
+				.OrderBy(e => e.Order)
+				.ToListAsync();
+
+			for (int i = 0; i < entries.Count; i++)
+			{
+				entries[i].Order = i;
+			}
+
 			await _context.SaveChangesAsync();
 
 			await _activityLog.Log(_currentUser.UserId, ActivityType.ChecklistEntry, id, LogAction.Deleted);

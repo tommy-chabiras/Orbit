@@ -21,4 +21,5 @@ export type ChecklistEntry = {
 	currentCount: number
 	isComplete: boolean
 	createdAt: string
+	order: number
 }

@@ -6,9 +6,10 @@ type Props = {
 	entry: ChecklistEntry
 	onComplete: (id: number) => void
 	onUncomplete: (id: number) => void
+	onDelete: (id: number) => void
 }
 
-const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, onUncomplete }, ref) => {
+const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, onUncomplete, onDelete }, ref) => {
 	return (
 		<div ref={ref} className={`${styles.item} ${entry.isComplete ? styles.completed : ''}`}>
 			<div className={styles.left}>
@@ -33,6 +34,12 @@ const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, on
 				<p className={styles.title}>{entry.title}</p>
 				<p className={styles.frequency}>{FrequencyLabel[entry.frequency]}</p>
 			</div>
+			<button
+				className={styles.deleteButton}
+				onClick={() => onDelete(entry.id)}
+			>
+				Delete
+			</button>
 		</div>
 	)
 })

@@ -14,5 +14,6 @@ namespace backend.Services
 		Task<bool> UpdateStatus(int id, TodoStatus status);
 		Task<bool> ToggleArchive(int id);
 		Task<bool> DeleteTodo(int id);
+		Task UpdateOrder(List<int> orderedIds);
 	}
 }

@@ -23,5 +23,7 @@ namespace backend.Models.Entities
 		public DateTime? Deadline { get; set; }
 
 		public int UserId { get; set; }
+
+		public int Order { get; set; } = 0;
 	}
 }

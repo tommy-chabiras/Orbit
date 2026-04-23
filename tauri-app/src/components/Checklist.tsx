@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { getChecklist, completeEntry, uncompleteEntry, createChecklistEntry, updateChecklistOrder } from "../lib/api"
+import { getChecklist, completeEntry, uncompleteEntry, createChecklistEntry, updateChecklistOrder, deleteChecklistEntry } from "../lib/api"
 import { ChecklistEntry, Frequency, FrequencyValue } from "../types/checklist"
 import styles from "./Checklist.module.css"
 import ChecklistItem from "./ChecklistItem"
@@ -12,9 +12,10 @@ type SortableProps = {
 	index: number
 	onComplete: (id: number) => void
 	onUncomplete: (id: number) => void
+	onDelete: (id: number) => void
 }
 
-function SortableItem({ entry, index, onComplete, onUncomplete }: SortableProps) {
+function SortableItem({ entry, index, onComplete, onUncomplete, onDelete }: SortableProps) {
 	const { ref } = useSortable({ id: entry.id, index })
 
 	return (
@@ -23,6 +24,7 @@ function SortableItem({ entry, index, onComplete, onUncomplete }: SortableProps)
 			entry={entry}
 			onComplete={onComplete}
 			onUncomplete={onUncomplete}
+			onDelete={onDelete}
 		/>
 	)
 }
@@ -76,7 +78,16 @@ export default function Checklist() {
 			);
 		}
 	};
+	const handleDelete = async (id: number) => {
+		const prev = entries
+		setEntries(prev => prev.filter(e => e.id !== id))
 
+		const success = await deleteChecklistEntry(id)
+
+		if (!success) {
+			setEntries(prev) // rollback
+		}
+	}
 
 	const handleUncomplete = async (id: number) => {
 		setEntries(prev =>
@@ -110,15 +121,17 @@ export default function Checklist() {
 
 	const handleCreate = async () => {
 		if (!newTitle.trim()) return
-		await createChecklistEntry({
+		const newEntry = await createChecklistEntry({
 			title: newTitle,
 			frequency: FrequencyValue[frequency],
 			targetCount
 		})
+		setEntries(prev => [...prev, newEntry])
+		console.log(entries);
+
 		setNewTitle("")
 		setFrequency('Daily')
 		setTargetCount(1)
-		fetchEntries()
 	}
 
 	const prevOrder = useRef<number[]>([])
@@ -129,7 +142,7 @@ export default function Checklist() {
 		<div className={styles.container}>
 			<h2 className={styles.title}>Checklist</h2>
 
-			<div className={styles.form}>
+			<form className={styles.form}>
 				<input
 					type="text"
 					placeholder="Add new entry..."
@@ -158,28 +171,32 @@ export default function Checklist() {
 				/>
 
 				<button onClick={handleCreate} className={styles.button}>Add</button>
+			</form>
+			<div>
+
+				<DragDropProvider
+					onDragOver={(event: any) => {
+						if (!event.operation.source || !event.operation.target) return
+						setEntries(prev => move(prev, event))
+					}}
+					onDragEnd={() => {
+						const newOrder = entries.map(e => e.id)
+						updateChecklistOrder(newOrder)
+						prevOrder.current = newOrder
+					}}
+				>
+					{entries.map((entry, index) => (
+						<SortableItem
+							key={entry.id}
+							entry={entry}
+							index={index}
+							onComplete={handleComplete}
+							onUncomplete={handleUncomplete}
+							onDelete={handleDelete}
+						/>
+					))}
+				</DragDropProvider>
 			</div>
-			<DragDropProvider
-				onDragOver={(event: any) => {
-					if (!event.operation.source || !event.operation.target) return
-					setEntries(prev => move(prev, event))
-				}}
-				onDragEnd={() => {
-					const newOrder = entries.map(e => e.id)
-					updateChecklistOrder(newOrder)
-					prevOrder.current = newOrder
-				}}
-			>
-				{entries.map((entry, index) => (
-					<SortableItem
-						key={entry.id}
-						entry={entry}
-						index={index}
-						onComplete={handleComplete}
-						onUncomplete={handleUncomplete}
-					/>
-				))}
-			</DragDropProvider>
 		</div>
 	)
 }
