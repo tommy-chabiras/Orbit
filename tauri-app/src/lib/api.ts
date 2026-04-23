@@ -80,7 +80,10 @@ export const getTodo = async (id: number) => {
 }
 
 export const createTodo = async (body: any) => {
-	const res = await api.post("/todos", body)
+	const res = await api.post("/todos", {
+		...body,
+		deadline: body.deadline ? new Date(body.deadline).toISOString() : null
+	})
 	return res.data
 }
 

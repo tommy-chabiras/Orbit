@@ -70,6 +70,7 @@ export default function Todos() {
 		const newTodo = await createTodo({
 			title,
 			priority,
+			description,
 			deadline,
 
 		});
