@@ -71,5 +71,21 @@ namespace backend.Services
 
 			return true;
 		}
+
+		public async Task UpdateOrder(List<int> orderedIds)
+		{
+			var userId = _currentUser.UserId;
+			var exercises = await _context.Exercises
+				.Where(e => e.UserId == userId)
+				.ToListAsync();
+
+			for (int i = 0; i < orderedIds.Count; i++)
+			{
+				var exercise = exercises.FirstOrDefault(e => e.Id == orderedIds[i]);
+				if (exercise != null) exercise.Order = i;
+			}
+
+			await _context.SaveChangesAsync();
+		}
 	}
 }

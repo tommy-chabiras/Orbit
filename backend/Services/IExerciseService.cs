@@ -10,5 +10,6 @@ namespace backend.Services
 		Task<Exercise> CreateExercise(CreateExerciseDto dto);
 		Task<bool> UpdateExercise(int id, CreateExerciseDto dto);
 		Task<bool> DeleteExercise(int id);
+		Task UpdateOrder(List<int> orderedIds);
 	}
 }

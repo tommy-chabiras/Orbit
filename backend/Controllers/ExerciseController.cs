@@ -52,6 +52,13 @@ namespace backend.Controllers
             return NoContent();
         }
 
+		[HttpPut("order")]
+		public async Task<IActionResult> UpdateOrder([FromBody], List<int> orderedIds)
+		{
+			await _exerciseService.UpdateOrder(orderedIds);
+			return NoContent();
+		}
+
         // Workout Sessions
         [HttpGet("sessions")]
         public async Task<ActionResult<List<WorkoutSession>>> GetSessions()
