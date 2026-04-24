@@ -82,7 +82,15 @@ namespace backend.Controllers
 			await _service.UpdateOrder(orderedIds);
 			return NoContent();
 		}
+
+		[HttpGet("calendar")]
+		public async Task<ActionResult<List<CalendarDayDto>>> GetCalendar([FromQuery] int year, [FromQuery] int month)
+		{
+			if (year == 0) year = DateTime.UtcNow.Year;
+
+			return await _service.GetCalendar(year);
+		}
+
+
 	}
-
-
 }

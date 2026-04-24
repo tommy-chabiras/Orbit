@@ -263,5 +263,83 @@ namespace backend.Services
 
 			await _context.SaveChangesAsync();
 		}
+
+
+		public async Task<List<CalendarDayDto>> GetCalendar(int year)
+		{
+			var userId = _currentUser.UserId;
+			var startOfYear = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			var endOfYear = startOfYear.AddYears(1);
+
+			var dailyEntries = await _context.ChecklistEntries
+				.Where(e => e.UserId == userId && e.Frequency == Frequency.Daily)
+				.ToListAsync();
+
+			var completions = await _context.ChecklistCompletions
+				.Where(c => c.UserId == userId && c.CompletedAt >= startOfYear && c.CompletedAt < endOfYear)
+				.ToListAsync();
+
+
+			var completionLookup = completions
+				.GroupBy(c => new { c.ChecklistEntryId, Date = c.CompletedAt.Date })
+				.ToDictionary(g => g.Key, g => g.Count());
+
+			var days = new List<CalendarDayDto>();
+			var totalItems = dailyEntries.Count;
+
+			for (var date = startOfYear; date < endOfYear; date = date.AddDays(1))
+			{
+				var completedItems = 0;
+
+				foreach (var entry in dailyEntries)
+				{
+					var count = completionLookup.GetValueOrDefault(
+						new { ChecklistEntryId = entry.Id, Date = date.Date }, 0);
+
+					if (count >= entry.TargetCount)
+						completedItems++;
+				}
+
+				CalendarStatus status;
+				if (totalItems == 0 || completedItems == 0)
+					status = CalendarStatus.None;
+				else if (completedItems < totalItems)
+					status = CalendarStatus.Partial;
+				else
+					status = CalendarStatus.Complete;
+
+				days.Add(new CalendarDayDto
+				{
+					Date = date,
+					Status = status,
+					TotalItems = totalItems,
+					CompletedItems = completedItems
+				});
+			}
+
+
+			foreach (var day in days.Where(d => d.Date.DayOfWeek == DayOfWeek.Monday))
+			{
+				var weekDays = days
+					.Where(d => d.Date >= day.Date && d.Date < day.Date.AddDays(7))
+					.ToList();
+
+				if (weekDays.Count == 7 && weekDays.All(d => d.Status == CalendarStatus.Complete))
+					foreach (var d in weekDays)
+						d.Status = CalendarStatus.FullWeek;
+			}
+
+
+			for (int month = 1; month <= 12; month++)
+			{
+				var monthDays = days.Where(d => d.Date.Month == month).ToList();
+				if (monthDays.All(d => d.Status == CalendarStatus.FullWeek || d.Status == CalendarStatus.Complete))
+					foreach (var d in monthDays)
+						d.Status = CalendarStatus.FullMonth;
+			}
+
+			return days;
+		}
+
 	}
 }

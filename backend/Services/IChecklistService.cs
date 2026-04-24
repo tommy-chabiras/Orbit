@@ -12,4 +12,5 @@ public interface IChecklistService
 	Task<bool> LogCompletion(int id);
 	Task<bool> RemoveLastCompletion(int id);
 	Task UpdateOrder(List<int> orderedIds);
+	Task<List<CalendarDayDto>> GetCalendar(int year);
 }
