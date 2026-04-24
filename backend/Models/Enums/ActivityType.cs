@@ -4,6 +4,8 @@ namespace backend.Models.Enums
 	{
 		Todo,
 		ChecklistEntry,
+		Exercise,
+		WorkoutSession,
 
 	}
 }
