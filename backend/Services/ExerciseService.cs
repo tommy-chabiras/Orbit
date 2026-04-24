@@ -65,6 +65,15 @@ namespace backend.Services
 			if (exercise == null) return false;
 
 			_context.Exercises.Remove(exercise);
+			
+			var remaining = await _context.Exercises
+				.Where(e => e.UserId == _currentUser.UserId)
+				.OrderBy(e => e.Order)
+				.ToListAsync();
+
+			for (int i = 0; i < remaining.Count; i++)
+				remaining[i].Order = i;
+
 			await _context.SaveChangesAsync();
 
 			await _activityLog.Log(_currentUser.UserId, ActivityType.Exercise, id, LogAction.Deleted);

@@ -123,6 +123,16 @@ namespace backend.Services
 			if (todo == null) return false;
 
 			_context.Todos.Remove(todo);
+
+			var remaining = await _context.Todos
+				.Where(t => t.UserId == _currentUser.UserId && t.Id != id)
+				.OrderBy(t => t.Order)
+				.ToListAsync();
+
+			for (int i = 0; i < remaining.Count; i++)
+				remaining[i].Order = i;
+
+
 			await _context.SaveChangesAsync();
 
 			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, LogAction.Deleted);
