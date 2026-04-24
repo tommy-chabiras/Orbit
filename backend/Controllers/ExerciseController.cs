@@ -53,7 +53,7 @@ namespace backend.Controllers
         }
 
 		[HttpPut("order")]
-		public async Task<IActionResult> UpdateOrder([FromBody], List<int> orderedIds)
+		public async Task<IActionResult> UpdateOrder([FromBody] List<int> orderedIds)
 		{
 			await _exerciseService.UpdateOrder(orderedIds);
 			return NoContent();
