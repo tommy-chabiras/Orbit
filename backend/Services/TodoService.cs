@@ -135,7 +135,7 @@ namespace backend.Services
 
 			await _context.SaveChangesAsync();
 
-			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, todo.Id, LogAction.Deleted);
+			await _activityLog.Log(_currentUser.UserId, ActivityType.Todo, id, LogAction.Deleted);
 
 			return true;
 		}
