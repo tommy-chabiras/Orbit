@@ -93,19 +93,17 @@ export const updateTodo = async (id: number, body: any) => {
 }
 
 export const updateStatus = async (id: number, status: number) => {
-	return await api.patch(`/todos/${id}/status`, status, {
-		headers: { 'Content-Type': 'application/json' }
-	})
+	return await api.patch(`/todos/${id}/status`, { status });
 }
 
 export const toggleArchive = async (id: number) => {
-	return await api.patch(`/todos/${id}/toggle-archive`)
+	return await api.patch(`/todos/${id}/toggle-archive`);
 }
 
 export const deleteTodo = async (id: number) => {
-	return await api.delete(`/todos/${id}`)
+	return await api.delete(`/todos/${id}`);
 }
 
 export const updateTodosOrder = async (orderedIds: number[]) => {
-	await api.put("/todos/order", orderedIds)
+	await api.put("/todos/order", orderedIds);
 }

@@ -1,11 +1,12 @@
 import { forwardRef, useState } from 'react'
 import styles from './TodoItem.module.css'
-import { PriorityLabel, Status, StatusLabel, Todo } from '../types/todo'
+import EditableField from './EditableField'
+import { PriorityLabel, Status, StatusLabel, Todo, Priority } from '../types/todo'
 
 type Props = {
 	todo: Todo
-	onStatusChange: (id: number, status: Status) => void
 	onDelete: (id: number) => void
+	onUpdate: (id: number, updates: Partial<Todo>) => void
 }
 
 const formatDate = (date: string) =>
@@ -15,41 +16,87 @@ const formatDate = (date: string) =>
 		day: 'numeric'
 	})
 
+const TodoItem = forwardRef<HTMLDivElement, Props>(
+	({ todo, onDelete, onUpdate }, ref) => {
 
-const TodoItem = forwardRef<HTMLDivElement, Props>(({ todo, onStatusChange, onDelete }, ref) => {
-	const [expanded, setExpanded] = useState(false);
+		const [expanded, setExpanded] = useState(false)
 
-	return (
-		<div ref={ref} className={`${styles.item}`}>
-			<div className={styles.left}>
+		return (
+			<div ref={ref} className={styles.item}>
+				<div className={styles.left}>
 
-				<p className={styles.title}>{todo.title}</p>
-				<p className={styles.priority}>{PriorityLabel[todo.priority]}</p>
-				<p className={styles.status}>{StatusLabel[todo.status]}</p>
+					<EditableField
+						value={todo.title}
+						onSave={(val) => onUpdate(todo.id, { title: val })}
+						className={styles.title}
+						renderDisplay={(v) => v}
+					/>
 
-				<p className={styles.deadline}>{todo.deadline ? formatDate(todo.deadline) : 'No deadline'}</p>
-			</div>
-			<div>
+					<EditableField
+						value={todo.priority}
+						type="select"
+						options={(Object.values(Priority)
+							.filter(v => typeof v === "number") as Priority[])
+							.map((p) => ({
+								value: p,
+								label: PriorityLabel[p]
+							}))}
+						onSave={(val) => onUpdate(todo.id, { priority: val })}
+						className={styles.priority}
+						renderDisplay={(v) => PriorityLabel[v]}
+					/>
 
-				{todo.description && (
-					<p
-						className={`${styles.description} ${!expanded ? styles.collapsed : ''}`}
-						onClick={() => setExpanded(prev => !prev)}
+					<EditableField
+						value={todo.status}
+						type="select"
+						options={(Object.values(Status)
+							.filter(v => typeof v === "number") as Status[])
+							.map((s) => ({
+								value: s,
+								label: StatusLabel[s]
+							}))}
+						onSave={(val) => onUpdate(todo.id, { status: val })}
+						className={styles.status}
+						renderDisplay={(v) => StatusLabel[v]}
+					/>
+
+					<EditableField
+						value={todo.deadline || ''}
+						type="date"
+						onSave={(val) => onUpdate(todo.id, { deadline: val })}
+						className={styles.deadline}
+						renderDisplay={(v) => (
+							v ? formatDate(v) : 'No deadline'
+						)}
+					/>
+				</div>
+
+				<div>
+					{todo.description && (
+						<EditableField
+							value={todo.description}
+							type="textarea"
+							onSave={(val) => onUpdate(todo.id, { description: val })}
+							className={`${styles.description} ${!expanded ? styles.collapsed : ''}`}
+							renderDisplay={(v) => (
+								<p onClick={() => setExpanded(prev => !prev)}>
+									{v}
+								</p>
+							)}
+						/>
+					)}
+				</div>
+
+				<div>
+					<button
+						className={styles.deleteButton}
+						onClick={() => onDelete(todo.id)}
 					>
-						{todo.description}
-					</p>
-				)}
+						Delete
+					</button>
+				</div>
 			</div>
-			<div>
-				<button
-					className={styles.deleteButton}
-					onClick={() => onDelete(todo.id)}
-				>
-					Delete
-				</button>
-			</div>
-		</div>
-	)
-})
+		)
+	})
 
 export default TodoItem

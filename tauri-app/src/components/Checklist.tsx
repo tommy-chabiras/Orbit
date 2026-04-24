@@ -148,7 +148,6 @@ export default function Checklist() {
 					placeholder="Add new entry..."
 					value={newTitle}
 					onChange={e => setNewTitle(e.target.value)}
-					onKeyDown={e => e.key === "Enter" && handleCreate()}
 					className={styles.input}
 				/>
 

@@ -10,7 +10,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 type SortableProps = {
 	todo: Todo
 	index: number
-	onStatusChange: (id: number, status: Status) => void
+	onUpdate: (id: number, updates: Partial<Todo>) => void
 	onDelete: (id: number) => void
 }
 
@@ -54,13 +54,18 @@ export default function Todos() {
 	}
 
 	const handleStatusUpdate = async (id: number, status: Status) => {
+		const prev = todos;
 
-
+		setTodos(prev =>
+			prev.map(t =>
+				t.id === id ? { ...t, status } : t
+			)
+		);
 
 		const success = await updateStatus(id, status);
 
 		if (!success) {
-
+			setTodos(prev);
 		}
 	};
 
