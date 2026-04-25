@@ -15,6 +15,10 @@ type SortableProps = {
 	onDelete: (id: number) => void
 }
 
+type Props = {
+	onComplete?: () => void
+}
+
 function SortableItem({ entry, index, onComplete, onUncomplete, onDelete }: SortableProps) {
 	const { ref } = useSortable({ id: entry.id, index })
 
@@ -29,10 +33,9 @@ function SortableItem({ entry, index, onComplete, onUncomplete, onDelete }: Sort
 	)
 }
 
-export default function Checklist() {
 
 
-
+export default function Checklist({ onComplete }: Props) {
 	const [entries, setEntries] = useState<ChecklistEntry[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [newTitle, setNewTitle] = useState("");
@@ -78,6 +81,7 @@ export default function Checklist() {
 				)
 			);
 		}
+		else onComplete?.();
 	};
 	const handleDelete = async (id: number) => {
 		const prev = entries;
@@ -88,6 +92,7 @@ export default function Checklist() {
 		if (!success) {
 			setEntries(prev);
 		}
+		else onComplete?.();
 	}
 
 	const handleUncomplete = async (id: number) => {
@@ -118,6 +123,7 @@ export default function Checklist() {
 				)
 			);
 		}
+		else onComplete?.();
 	};
 
 	const handleCreate = async () => {
