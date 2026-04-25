@@ -7,6 +7,20 @@
 	font-weight: bold;
 }
 
+.upperSection {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.btn {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 0.35rem;
+	height: fit-content;
+}
+
 .entry {
 	display: flex;
 	align-items: center;
@@ -15,13 +29,21 @@
 	border-bottom: 1px solid #eee;
 }
 
-.input {
+.targetInput, .titleInput {
 	padding: 0.5rem;
 	border: 1px solid #ccc;
 	border-radius: 4px;
 }
 
+.titleInput {
+	width: 250px;	
+}
+
+.targetInput {
+	width: 35px;	
+}
+
 .button {
-	padding: 0.5rem 1rem;
+	padding: 0.5rem 0.1rem;
 	cursor: pointer;
 }

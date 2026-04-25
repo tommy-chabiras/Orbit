@@ -68,6 +68,12 @@ export const updateChecklistOrder = async (orderedIds: number[]) => {
 	await api.put("/checklist/order", orderedIds)
 }
 
+
+export const getCalendar = async (year: number) => {
+	const res = await api.get(`/checklist/calendar?year=${year}`)
+	return res.data
+}
+
 // Todos
 export const getTodos = async () => {
 	const res = await api.get("/todos")

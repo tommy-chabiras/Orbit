@@ -33,16 +33,17 @@ export default function Checklist() {
 
 
 
-	const [entries, setEntries] = useState<ChecklistEntry[]>([])
-	const [loading, setLoading] = useState(true)
-	const [newTitle, setNewTitle] = useState("")
-	const [frequency, setFrequency] = useState<Frequency>('Daily')
-	const [targetCount, setTargetCount] = useState(1)
+	const [entries, setEntries] = useState<ChecklistEntry[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [newTitle, setNewTitle] = useState("");
+	const [frequency, setFrequency] = useState<Frequency>('Daily');
+	const [targetCount, setTargetCount] = useState(1);
+	const [adding, setAdding] = useState(false);
 
 	const fetchEntries = async () => {
-		const data = await getChecklist()
-		if (data) setEntries(data)
-		setLoading(false)
+		const data = await getChecklist();
+		if (data) setEntries(data);
+		setLoading(false);
 	}
 
 	useEffect(() => {
@@ -85,7 +86,7 @@ export default function Checklist() {
 		const success = await deleteChecklistEntry(id);
 
 		if (!success) {
-			setEntries(prev) ;
+			setEntries(prev);
 		}
 	}
 
@@ -140,37 +141,47 @@ export default function Checklist() {
 
 	return (
 		<div className={styles.container}>
-			<h2 className={styles.title}>Checklist</h2>
+			<div className={styles.upperSection}>
 
-			<form className={styles.form}>
-				<input
-					type="text"
-					placeholder="Add new entry..."
-					value={newTitle}
-					onChange={e => setNewTitle(e.target.value)}
-					className={styles.input}
-				/>
+				<h2 className={styles.title}>Checklist</h2>
 
-				<select
-					value={frequency}
-					onChange={e => setFrequency(e.target.value as Frequency)}
-					className={styles.select}
-				>
-					<option value="Daily">Daily</option>
-					<option value="Weekly">Weekly</option>
-					<option value="Monthly">Monthly</option>
-				</select>
+				<button className={styles.btn} onClick={() => setAdding(!adding)}>
+					<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" width="35px" fill="#e3e3e3">
+						<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
+					</svg>
+				</button>
+			</div>
+			{adding &&
+				<form className={styles.form}>
+					<input
+						type="text"
+						placeholder="Add new entry..."
+						value={newTitle}
+						onChange={e => setNewTitle(e.target.value)}
+						className={styles.titleInput}
+					/>
 
-				<input
-					type="number"
-					min={1}
-					value={targetCount}
-					onChange={e => setTargetCount(Number(e.target.value))}
-					className={styles.input}
-				/>
+					<select
+						value={frequency}
+						onChange={e => setFrequency(e.target.value as Frequency)}
+						className={styles.select}
+					>
+						<option value="Daily">Daily</option>
+						<option value="Weekly">Weekly</option>
+						<option value="Monthly">Monthly</option>
+					</select>
 
-				<button onClick={handleCreate} className={styles.button}>Add</button>
-			</form>
+					<input
+						type="number"
+						min={1}
+						value={targetCount}
+						onChange={e => setTargetCount(Number(e.target.value))}
+						className={styles.targetInput}
+					/>
+
+					<button onClick={handleCreate} className={styles.button}>Add</button>
+				</form>
+			}
 			<div>
 
 				<DragDropProvider

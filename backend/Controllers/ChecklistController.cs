@@ -84,7 +84,7 @@ namespace backend.Controllers
 		}
 
 		[HttpGet("calendar")]
-		public async Task<ActionResult<List<CalendarDayDto>>> GetCalendar([FromQuery] int year, [FromQuery] int month)
+		public async Task<ActionResult<List<CalendarDayDto>>> GetCalendar([FromQuery] int year)
 		{
 			if (year == 0) year = DateTime.UtcNow.Year;
 

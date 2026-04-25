@@ -1,0 +1,97 @@
+.container {
+	padding: 1rem;
+}
+
+.title {
+	font-size: 1rem;
+	font-weight: 500;
+	color: #888;
+	margin-bottom: 0.5rem;
+}
+
+.wrapper {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.dayLabels {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-top: 2px;
+}
+
+.dayLabels span {
+	font-size: 0.6rem;
+	color: #555;
+	height: 8px;
+	line-height: 3px;
+}
+
+.grid {
+	display: flex;
+	gap: 2px;
+}
+
+.week {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.day {
+	width: 8px;
+	height: 8px;
+	border-radius: 2px;
+	cursor: pointer;
+	transition: opacity 0.1s;
+}
+
+.day:hover {
+	opacity: 0.8;
+}
+
+.months {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.25rem;
+}
+
+.months span {
+	font-size: 0.65rem;
+	color: #555;
+}
+
+.legend {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 0.5rem;
+}
+
+.legend span {
+	font-size: 0.7rem;
+	color: #555;
+}
+
+.legendBox {
+	width: 12px;
+	height: 12px;
+	border-radius: 2px;
+}
+
+.tooltip {
+	position: fixed;
+	background: #2a2a2a;
+	border: 1px solid #333;
+	border-radius: 6px;
+	padding: 0.5rem;
+	font-size: 0.75rem;
+	color: #fff;
+	pointer-events: none;
+	z-index: 100;
+}
+
+.tooltip p {
+	margin: 0;
+}

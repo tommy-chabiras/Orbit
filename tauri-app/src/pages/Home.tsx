@@ -1,7 +1,9 @@
-import Checklist from "../components/Checklist"
+import CalendarGrid from "../components/CalendarGrid";
+import Checklist from "../components/Checklist";
+import styles from "./Home.module.css";
 
 type Props = {
-	onLogout: () => void
+	onLogout: () => void;
 }
 
 export default function Home({ onLogout }: Props) {
@@ -9,7 +11,11 @@ export default function Home({ onLogout }: Props) {
 		<div>
 			<h1>Dashboard</h1>
 			<button onClick={onLogout}>Logout</button>
-			<Checklist />
+			<div className={styles.lowerContainer}>
+
+				<CalendarGrid />
+				<Checklist />
+			</div>
 		</div>
 	)
 }
