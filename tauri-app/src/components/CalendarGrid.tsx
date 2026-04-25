@@ -138,8 +138,8 @@ export default function CalendarGrid() {
 							{week.map((day, di) => (
 								<div
 									key={di}
-									className={styles.day}
-									style={{ background: day ? statusColor[day.status] : 'transparent' }}
+									className={day ? styles.day : styles.dayNull}
+									style={{ background: day ? statusColor[day.status] : "transparent" }}
 									onMouseEnter={e => day && setTooltip({ day, x: e.clientX, y: e.clientY })}
 									onMouseLeave={() => setTooltip(null)}
 								/>
