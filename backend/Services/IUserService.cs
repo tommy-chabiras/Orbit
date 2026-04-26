@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using backend.Models.Entities;
 
 namespace backend.Services
 {
@@ -7,5 +8,6 @@ namespace backend.Services
 		int UserId { get; }
 		string TimeZoneId { get; }
 		ClaimsPrincipal User { get; }
+		Task<User> GetUserAsync();
 	}
 }

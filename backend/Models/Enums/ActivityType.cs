@@ -6,6 +6,8 @@ namespace backend.Models.Enums
 		ChecklistEntry,
 		Exercise,
 		WorkoutSession,
+		Goal,
+		GoalStep
 
 	}
 }

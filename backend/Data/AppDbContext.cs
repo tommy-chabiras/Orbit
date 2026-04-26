@@ -14,6 +14,8 @@ namespace backend.Data
 		public DbSet<Exercise> Exercises { get; set; }
 		public DbSet<WorkoutSession> WorkoutSessions { get; set; }
 		public DbSet<WorkoutSet> WorkoutSets { get; set; }
+		public DbSet<Goal> Goals { get; set; }
+		public DbSet<GoalStep> GoalSteps { get; set; }
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
@@ -64,6 +66,17 @@ namespace backend.Data
 				.WithMany()
 				.HasForeignKey(w => w.UserId)
 				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<User>()
+				.HasMany(u => u.Goals)
+				.WithOne(g => g.User)
+				.IsRequired();
+
+			modelBuilder.Entity<Goal>()
+				.HasMany(g => g.Steps)
+				.WithOne(s => s.Goal)
+				.IsRequired();
+
 		}
 
 	}
