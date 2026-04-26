@@ -10,6 +10,8 @@ api.interceptors.request.use((config) => {
 	return config;
 })
 
+export default api;
+
 // Auth
 export const login = async (username: string, password: string) => {
 	const res = await api.post("/auth/login", { username, password })

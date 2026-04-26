@@ -14,56 +14,6 @@ const statusColor: Record<CalendarStatus, string> = {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-function MonthGrid({ days, month, year, onHover, onLeave }: {
-	days: CalendarDay[]
-	month: number
-	year: number
-	onHover: (day: CalendarDay, x: number, y: number) => void
-	onLeave: () => void
-}) {
-	const firstDay = new Date(year, month, 1)
-	const offset = (firstDay.getDay() + 6) % 7
-	const weeks: (CalendarDay | null)[][] = []
-	let week: (CalendarDay | null)[] = Array(offset).fill(null)
-
-	for (const day of days) {
-		week.push(day)
-		if (week.length === 7) {
-			weeks.push(week)
-			week = []
-		}
-	}
-
-	if (week.length > 0) {
-		while (week.length < 7) week.push(null)
-		weeks.push(week)
-	}
-
-	return (
-		<div className={styles.monthBlock}>
-			<p className={styles.monthLabel}>{MONTHS[month]}</p>
-			<div className={styles.dayLabels}>
-				{DAYS.map((d, i) => <span key={i}>{d}</span>)}
-			</div>
-			<div className={styles.grid}>
-				{weeks.map((week, wi) => (
-					<div key={wi} className={styles.week}>
-						{week.map((day, di) => (
-							<div
-								key={di}
-								className={styles.day}
-								style={{ background: day ? statusColor[day.status] : 'transparent' }}
-								onMouseEnter={e => day && onHover(day, e.clientX, e.clientY)}
-								onMouseLeave={onLeave}
-							/>
-						))}
-					</div>
-				))}
-			</div>
-		</div>
-	)
-}
-
 export default function CalendarGrid() {
 	const [days, setDays] = useState<CalendarDay[]>([])
 	const [loading, setLoading] = useState(true)

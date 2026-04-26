@@ -1,3 +1,12 @@
+import { useEffect } from "react"
+
 export default function Goals() {
-	return <div><h1>Life Goals</h1></div>
+	
+	useEffect(() => {
+		
+	}, [])
+
+	return (
+		<div><h1>Life Goals</h1></div>
+	)
 }
