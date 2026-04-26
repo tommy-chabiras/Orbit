@@ -76,7 +76,7 @@ namespace backend.Controllers
 		[HttpGet("{goalId}/steps/{id}")]
 		public async Task<ActionResult<GoalStep>> GetGoalStep(int goalId, int id)
 		{
-			var step = await _goalService.GetGoalStep(goalId, id);
+			var step = await _goalService.GetGoalStep(id);
 			if (step == null) return NotFound();
 			return step;
 		}
@@ -85,8 +85,8 @@ namespace backend.Controllers
 		[HttpPost("{goalId}/steps")]
 		public async Task<ActionResult<GoalStep>> CreateGoalStep(int goalId, [FromBody] CreateGoalStepDto dto)
 		{
-			var session = await _goalService.CreateGoalStep(goalId, dto);
-			return CreatedAtAction(nameof(GetGoalStep), new { id = session.Id }, session);
+			var goal = await _goalService.CreateGoalStep(goalId, dto);
+			return CreatedAtAction(nameof(GetGoalStep), new { id = goal.Id }, goal);
 		}
 
 		[HttpPut("{goalId}/steps/{id}")]

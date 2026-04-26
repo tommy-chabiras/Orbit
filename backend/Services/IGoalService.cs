@@ -13,6 +13,7 @@ public interface IGoalService
     Task<bool> ToggleGoalComplete(int id);
 
     Task<List<GoalStep>> GetGoalSteps(int goalId);
+    Task<GoalStep?> GetGoalStep(int id);
     Task<GoalStep> CreateGoalStep(int goalId, CreateGoalStepDto dto);
     Task<bool> UpdateGoalStep(int id, UpdateGoalStepDto dto);
     Task<bool> DeleteGoalStep(int id);
