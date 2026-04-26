@@ -116,6 +116,14 @@ namespace backend.Services
 		}
 
 
+		public async Task<GoalStep?> GetGoalStep(int id)
+		{
+			var user = await _userService.GetUserAsync();
+
+			return await _context.GoalSteps
+				.Include(gs => gs.Goal)
+				.FirstOrDefaultAsync(gs => gs.Id == id && gs.Goal.User == user);
+		}
 
 		public async Task<List<GoalStep>> GetGoalSteps(int id)
 		{
@@ -161,9 +169,7 @@ namespace backend.Services
 		{
 			var user = await _userService.GetUserAsync();
 
-			var goalStep = await _context.GoalSteps
-				.Include(gs => gs.Goal)
-				.FirstOrDefaultAsync(gs => gs.Id == id && gs.Goal.User == user);
+			var goalStep = await GetGoalStep(id);
 
 			if (goalStep == null) return false;
 
@@ -180,9 +186,8 @@ namespace backend.Services
 		{
 			var user = await _userService.GetUserAsync();
 
-			var goalStep = await _context.GoalSteps
-				.Include(gs => gs.Goal)
-				.FirstOrDefaultAsync(gs => gs.Id == id && gs.Goal.User == user);
+			var goalStep = await GetGoalStep(id);
+
 			if (goalStep == null) return false;
 
 			_context.GoalSteps.Remove(goalStep);
@@ -209,9 +214,7 @@ namespace backend.Services
 		{
 			var user = await _userService.GetUserAsync();
 
-			var goalStep = await _context.GoalSteps
-				.Include(gs => gs.Goal)
-				.FirstOrDefaultAsync(gs => gs.Id == id && gs.Goal.User == user);
+			var goalStep = await GetGoalStep(id);
 
 			if (goalStep == null) return false;
 
