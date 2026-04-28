@@ -20,6 +20,7 @@ namespace backend.Services
 
 			return await _context.Goals
 				.Where(g => g.User == user)
+				.Include(g => g.Steps)
 				.OrderBy(g => g.Order)
 				.ToListAsync();
 		}

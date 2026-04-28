@@ -1,5 +1,4 @@
-// goals.ts
-import { Goal, GoalStep } from "../types/goal";
+
 import api from "./api";
 
 export const getGoals = async () => {
