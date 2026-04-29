@@ -378,7 +378,7 @@ namespace backend.Migrations
             modelBuilder.Entity("backend.Models.Entities.Goal", b =>
                 {
                     b.HasOne("backend.Models.Entities.User", "User")
-                        .WithMany("Goals")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -433,11 +433,6 @@ namespace backend.Migrations
             modelBuilder.Entity("backend.Models.Entities.Goal", b =>
                 {
                     b.Navigation("Steps");
-                });
-
-            modelBuilder.Entity("backend.Models.Entities.User", b =>
-                {
-                    b.Navigation("Goals");
                 });
 #pragma warning restore 612, 618
         }

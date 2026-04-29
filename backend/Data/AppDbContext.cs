@@ -67,10 +67,6 @@ namespace backend.Data
 				.HasForeignKey(w => w.UserId)
 				.OnDelete(DeleteBehavior.Cascade);
 
-			modelBuilder.Entity<User>()
-				.HasMany(u => u.Goals)
-				.WithOne(g => g.User)
-				.IsRequired();
 
 			modelBuilder.Entity<Goal>()
 				.HasMany(g => g.Steps)

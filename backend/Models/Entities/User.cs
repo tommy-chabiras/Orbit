@@ -10,8 +10,5 @@ namespace backend.Models.Entities
 
 		public string TimeZoneId { get; set; } = "America/Toronto";
 
-
-
-		public ICollection<Goal> Goals { get; set; } = [];
 	}
 }
