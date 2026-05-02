@@ -285,10 +285,15 @@ namespace backend.Services
 				.ToDictionary(g => g.Key, g => g.Count());
 
 			var days = new List<CalendarDayDto>();
-			var totalItems = dailyEntries.Count;
 
 			for (var date = startOfYear; date < endOfYear; date = date.AddDays(1))
 			{
+				var itemsOnDate = dailyEntries
+					.Where(e => e.CreatedAt.Date <= date.Date)
+					.ToList();
+
+				var totalItems = itemsOnDate.Count;
+
 				var completedItems = 0;
 
 				foreach (var entry in dailyEntries)
