@@ -15,10 +15,15 @@ const GoalItem = forwardRef<HTMLDivElement, Props>(
 		const [steps, setSteps] = useState<GoalStep[]>(goal.steps ?? []);
 		const [newStep, setNewStep] = useState("");
 
+
+		console.log(steps);
 		const handleAddStep = async () => {
 			if (!newStep.trim()) return;
 
-			const step = await createGoalStep(goal.id, newStep);
+			const step = await createGoalStep(goal.id, {
+				title: newStep
+			});
+			
 			setSteps(prev => [...prev, step]);
 			setNewStep("");
 		};

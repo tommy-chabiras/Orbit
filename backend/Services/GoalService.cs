@@ -14,78 +14,120 @@ namespace backend.Services
 		private readonly IActivityLogService _activityLog = activityLog;
 		private readonly ITimeService _timeService = timeService;
 
-		public async Task<List<Goal>> GetGoals()
-		{
-			var user = await _userService.GetUserAsync();
 
+		public GoalResponseDto ToDto(Goal goal) => new GoalResponseDto
+		{
+			Id = goal.Id,
+			Title = goal.Title,
+			IsCompleted = goal.IsCompleted,
+			Order = goal.Order,
+			Steps = goal.Steps
+				.OrderBy(s => s.Order)
+				.Select(s => StepToDto(s))
+				.ToList() ?? []
+		};
+
+
+		public GoalStepResponseDto StepToDto(GoalStep step) => new GoalStepResponseDto
+		{
+			Id = step.Id,
+			Title = step.Title,
+			IsCompleted = step.IsCompleted,
+			Order = step.Order
+		};
+
+		private async Task<Goal?> GetGoalEntity(int id, int userId)
+		{
 			return await _context.Goals
-				.Where(g => g.User == user)
+				.Include(g => g.Steps)
+				.FirstOrDefaultAsync(g => g.Id == id && g.UserId == userId);
+		}
+
+		private async Task<GoalStep?> GetGoalStepEntity(int goalId, int id, int userId)
+		{
+			return await _context.GoalSteps
+				.FirstOrDefaultAsync(gs =>
+					gs.Id == id &&
+					gs.GoalId == goalId &&
+					gs.Goal.UserId == userId);
+		}
+
+		public async Task<List<GoalResponseDto>> GetGoals()
+		{
+			var userId = _userService.UserId;
+
+			var goals = await _context.Goals
+				.Where(g => g.UserId == userId)
 				.Include(g => g.Steps)
 				.OrderBy(g => g.Order)
 				.ToListAsync();
+
+			return goals.Select(ToDto).ToList();
 		}
 
-		public async Task<Goal?> GetGoal(int id)
+		public async Task<GoalResponseDto?> GetGoal(int id)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			return await _context.Goals
-				.FirstOrDefaultAsync(g => g.Id == id && g.User == user);
+			var goal = await _context.Goals
+				.Include(g => g.Steps)
+				.FirstOrDefaultAsync(g => g.Id == id && g.UserId == userId);
+
+			if (goal == null) return null;
+
+			return ToDto(goal);
 		}
 
-		public async Task<Goal> CreateGoal(CreateGoalDto dto)
+		public async Task<GoalResponseDto> CreateGoal(CreateGoalDto dto)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
 			var maxOrder = await _context.Goals
-				.Where(g => g.User == user)
+				.Where(g => g.UserId == userId)
 				.MaxAsync(g => (int?)g.Order) ?? -1;
-
 
 			var goal = new Goal
 			{
 				Title = dto.Title,
-				User = user,
+				UserId = userId,
 				Order = maxOrder + 1
 			};
 
 			_context.Goals.Add(goal);
 			await _context.SaveChangesAsync();
-			await _activityLog.Log(user.Id, ActivityType.Goal, goal.Id, LogAction.Created);
 
-			return goal;
+			await _activityLog.Log(userId, ActivityType.Goal, goal.Id, LogAction.Created);
+
+			return ToDto(goal);
 		}
 
 		public async Task<bool> UpdateGoal(int id, UpdateGoalDto dto)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goal = await GetGoal(id);
-
+			var goal = await GetGoalEntity(id, userId);
 			if (goal == null) return false;
 
 			goal.Title = dto.Title;
 
-
 			await _context.SaveChangesAsync();
-			await _activityLog.Log(user.Id, ActivityType.Goal, goal.Id, LogAction.Updated);
+			await _activityLog.Log(userId, ActivityType.Goal, goal.Id, LogAction.Updated);
 
 			return true;
 		}
 
 		public async Task<bool> DeleteGoal(int id)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goal = await GetGoal(id);
+			var goal = await GetGoalEntity(id, userId);
 			if (goal == null) return false;
 
 			_context.Goals.Remove(goal);
 			await _context.SaveChangesAsync();
 
-
 			var goals = await _context.Goals
-				.Where(g => g.User == user && g.Id != id)
+				.Where(g => g.UserId == userId)
 				.OrderBy(g => g.Order)
 				.ToListAsync();
 
@@ -96,134 +138,130 @@ namespace backend.Services
 
 			await _context.SaveChangesAsync();
 
-			await _activityLog.Log(user.Id, ActivityType.Goal, id, LogAction.Deleted);
+			await _activityLog.Log(userId, ActivityType.Goal, id, LogAction.Deleted);
 
 			return true;
 		}
 
 		public async Task<bool> ToggleGoalComplete(int id)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goal = await GetGoal(id);
+			var goal = await GetGoalEntity(id, userId);
 			if (goal == null) return false;
 
 			goal.IsCompleted = !goal.IsCompleted;
 
 			await _context.SaveChangesAsync();
-			await _activityLog.Log(user.Id, ActivityType.Goal, id, LogAction.Updated);
+			await _activityLog.Log(userId, ActivityType.Goal, id, LogAction.Updated);
 
 			return true;
 		}
 
 
-		public async Task<GoalStep?> GetGoalStep(int id)
+		public async Task<GoalStepResponseDto?> GetGoalStep(int goalId, int id)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			return await _context.GoalSteps
-				.Include(gs => gs.Goal)
-				.FirstOrDefaultAsync(gs => gs.Id == id && gs.Goal.User == user);
+			var step = await GetGoalStepEntity(goalId, id, userId);
+			if (step == null) return null;
+
+			return StepToDto(step);
 		}
 
-		public async Task<List<GoalStep>> GetGoalSteps(int id)
+		public async Task<List<GoalStepResponseDto>> GetGoalSteps(int goalId)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goal = await GetGoal(id);
+			var goal = await GetGoalEntity(goalId, userId);
 			if (goal == null) return [];
 
-			return await _context.GoalSteps
-				.Where(gs => gs.Goal == goal)
-				.OrderBy(gs => gs.Order)
-				.ToListAsync();
+			return goal.Steps
+				.OrderBy(s => s.Order)
+				.Select(StepToDto)
+				.ToList();
 		}
 
-		public async Task<GoalStep> CreateGoalStep(int id, CreateGoalStepDto dto)
+		public async Task<GoalStepResponseDto> CreateGoalStep(int goalId, CreateGoalStepDto dto)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goal = await GetGoal(id);
+			var goal = await GetGoalEntity(goalId, userId);
 			if (goal == null) throw new Exception("Goal not found");
 
-
 			var maxOrder = await _context.GoalSteps
-				.Where(gs => gs.Goal == goal)
+				.Where(gs => gs.GoalId == goalId)
 				.MaxAsync(gs => (int?)gs.Order) ?? -1;
 
-
-			var goalStep = new GoalStep
+			var step = new GoalStep
 			{
 				Title = dto.Title,
-				Goal = goal,
+				GoalId = goalId,
 				Order = maxOrder + 1
 			};
 
-			_context.GoalSteps.Add(goalStep);
+			_context.GoalSteps.Add(step);
 			await _context.SaveChangesAsync();
-			await _activityLog.Log(user.Id, ActivityType.GoalStep, goalStep.Id, LogAction.Created);
 
-			return goalStep;
+			await _activityLog.Log(userId, ActivityType.GoalStep, step.Id, LogAction.Created);
+
+			return StepToDto(step);
 		}
 
-		public async Task<bool> UpdateGoalStep(int id, UpdateGoalStepDto dto)
+		public async Task<bool> UpdateGoalStep(int goalId, int id, UpdateGoalStepDto dto)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goalStep = await GetGoalStep(id);
+			var step = await GetGoalStepEntity(goalId, id, userId);
+			if (step == null) return false;
 
-			if (goalStep == null) return false;
-
-			goalStep.Title = dto.Title;
-
+			step.Title = dto.Title;
 
 			await _context.SaveChangesAsync();
-			await _activityLog.Log(user.Id, ActivityType.GoalStep, goalStep.Id, LogAction.Updated);
+			await _activityLog.Log(userId, ActivityType.GoalStep, step.Id, LogAction.Updated);
 
 			return true;
 		}
 
-		public async Task<bool> DeleteGoalStep(int id)
+		public async Task<bool> DeleteGoalStep(int goalId, int id)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goalStep = await GetGoalStep(id);
+			var step = await GetGoalStepEntity(goalId, id, userId);
+			if (step == null) return false;
 
-			if (goalStep == null) return false;
 
-			_context.GoalSteps.Remove(goalStep);
+			_context.GoalSteps.Remove(step);
+			await _context.SaveChangesAsync();
 
-			var goalSteps = await _context.GoalSteps
-				.Include(gs => gs.Goal)
-				.Where(gs => gs.Goal.User == user && gs.Id != id)
-				.OrderBy(gs => gs.Order)
+			var steps = await _context.GoalSteps
+				.Where(s => s.GoalId == goalId)
+				.OrderBy(s => s.Order)
 				.ToListAsync();
 
-			for (int i = 0; i < goalSteps.Count; i++)
+			for (int i = 0; i < steps.Count; i++)
 			{
-				goalSteps[i].Order = i;
+				steps[i].Order = i;
 			}
 
 			await _context.SaveChangesAsync();
 
-			await _activityLog.Log(user.Id, ActivityType.GoalStep, id, LogAction.Deleted);
+			await _activityLog.Log(userId, ActivityType.GoalStep, id, LogAction.Deleted);
 
 			return true;
 		}
 
-		public async Task<bool> ToggleGoalStepComplete(int id)
+		public async Task<bool> ToggleGoalStepComplete(int goalId, int id)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
-			var goalStep = await GetGoalStep(id);
+			var step = await GetGoalStepEntity(goalId, id, userId);
+			if (step == null) return false;
 
-			if (goalStep == null) return false;
-
-			goalStep.IsCompleted = !goalStep.IsCompleted;
-
+			step.IsCompleted = !step.IsCompleted;
 
 			await _context.SaveChangesAsync();
-			await _activityLog.Log(user.Id, ActivityType.GoalStep, goalStep.Id, LogAction.Updated);
+			await _activityLog.Log(userId, ActivityType.GoalStep, id, LogAction.Updated);
 
 			return true;
 		}
@@ -231,34 +269,42 @@ namespace backend.Services
 
 		public async Task UpdateGoalOrder(List<int> orderedIds)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
 
 			var goals = await _context.Goals
-				.Where(g => g.User == user)
+				.Where(g => g.UserId == userId)
 				.ToListAsync();
 
 			for (int i = 0; i < orderedIds.Count; i++)
 			{
 				var goal = goals.FirstOrDefault(g => g.Id == orderedIds[i]);
-				if (goal != null) goal.Order = i;
+				if (goal != null)
+					goal.Order = i;
 			}
 
 			await _context.SaveChangesAsync();
 		}
 
-		public async Task UpdateGoalStepOrder(List<int> orderedIds)
+		public async Task UpdateGoalStepOrder(int goalId, List<int> orderedIds)
 		{
-			var user = await _userService.GetUserAsync();
+			var userId = _userService.UserId;
+
+			var goalExists = await _context.Goals
+				.AnyAsync(g => g.Id == goalId && g.UserId == userId);
+
+			if (!goalExists) return;
+
 
 			var steps = await _context.GoalSteps
-				.Include(s => s.Goal)
-				.Where(s => s.Goal.User == user)
+				.Where(s => s.GoalId == goalId)
+				.OrderBy(s => s.Order)
 				.ToListAsync();
 
 			for (int i = 0; i < orderedIds.Count; i++)
 			{
 				var step = steps.FirstOrDefault(s => s.Id == orderedIds[i]);
-				if (step != null) step.Order = i;
+				if (step != null)
+					step.Order = i;
 			}
 
 			await _context.SaveChangesAsync();

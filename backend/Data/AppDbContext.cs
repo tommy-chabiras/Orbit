@@ -71,6 +71,7 @@ namespace backend.Data
 			modelBuilder.Entity<Goal>()
 				.HasMany(g => g.Steps)
 				.WithOne(s => s.Goal)
+				.HasForeignKey(s => s.GoalId)
 				.IsRequired();
 
 		}

@@ -11,6 +11,8 @@ namespace backend.Models.Entities
 
 		public int Order { get; set; } = 0;
 
+		public int UserId { get; set; }
+
 		public User User { get; set; } = null!;
 
 		public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

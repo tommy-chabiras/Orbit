@@ -12,3 +12,7 @@ export type Goal = {
     order: number;
     steps: GoalStep[];
 }
+
+export type CreateGoalStepDto = {
+	title: string;
+};

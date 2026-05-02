@@ -1,4 +1,5 @@
 
+import { CreateGoalStepDto, GoalStep } from "../types/goal";
 import api from "./api";
 
 export const getGoals = async () => {
@@ -34,7 +35,7 @@ export const getGoalSteps = async (goalId: number) => {
     return res.data;
 }
 
-export const createGoalStep = async (goalId: number, goalStep: any) => {
+export const createGoalStep = async (goalId: number, goalStep: CreateGoalStepDto) => {
     const res = await api.post(`/goals/${goalId}/steps`, goalStep);
     return res.data;
 }

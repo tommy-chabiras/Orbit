@@ -15,13 +15,13 @@ namespace backend.Controllers
 
 		// Goals
 		[HttpGet]
-		public async Task<ActionResult<List<Goal>>> GetGoals()
+		public async Task<ActionResult<List<GoalResponseDto>>> GetGoals()
 		{
 			return await _goalService.GetGoals();
 		}
 
 		[HttpGet("{id}")]
-		public async Task<ActionResult<Goal>> GetGoal(int id)
+		public async Task<ActionResult<GoalResponseDto>> GetGoal(int id)
 		{
 			var goal = await _goalService.GetGoal(id);
 			if (goal == null) return NotFound();
@@ -68,15 +68,15 @@ namespace backend.Controllers
 
 		// Goal Steps
 		[HttpGet("{goalId}/steps")]
-		public async Task<ActionResult<List<GoalStep>>> GetGoalSteps(int goalId)
+		public async Task<ActionResult<List<GoalStepResponseDto>>> GetGoalSteps(int goalId)
 		{
 			return await _goalService.GetGoalSteps(goalId);
 		}
 
 		[HttpGet("{goalId}/steps/{id}")]
-		public async Task<ActionResult<GoalStep>> GetGoalStep(int goalId, int id)
+		public async Task<ActionResult<GoalStepResponseDto>> GetGoalStep(int goalId, int id)
 		{
-			var step = await _goalService.GetGoalStep(id);
+			var step = await _goalService.GetGoalStep(goalId, id);
 			if (step == null) return NotFound();
 			return step;
 		}
@@ -85,14 +85,18 @@ namespace backend.Controllers
 		[HttpPost("{goalId}/steps")]
 		public async Task<ActionResult<GoalStep>> CreateGoalStep(int goalId, [FromBody] CreateGoalStepDto dto)
 		{
-			var goal = await _goalService.CreateGoalStep(goalId, dto);
-			return CreatedAtAction(nameof(GetGoalStep), new { id = goal.Id }, goal);
+			var goalStep = await _goalService.CreateGoalStep(goalId, dto);
+			return CreatedAtAction(
+				nameof(GetGoalStep),
+				new { goalId = goalId, id = goalStep.Id },
+				goalStep
+			);
 		}
 
 		[HttpPut("{goalId}/steps/{id}")]
 		public async Task<IActionResult> UpdateGoalStep(int goalId, int id, [FromBody] UpdateGoalStepDto dto)
 		{
-			var success = await _goalService.UpdateGoalStep(id, dto);
+			var success = await _goalService.UpdateGoalStep(goalId, id, dto);
 			if (!success) return NotFound();
 			return NoContent();
 		}
@@ -100,7 +104,7 @@ namespace backend.Controllers
 		[HttpDelete("{goalId}/steps/{id}")]
 		public async Task<IActionResult> DeleteGoalStep(int goalId, int id)
 		{
-			var success = await _goalService.DeleteGoalStep(id);
+			var success = await _goalService.DeleteGoalStep(goalId, id);
 			if (!success) return NotFound();
 			return NoContent();
 		}
@@ -108,7 +112,7 @@ namespace backend.Controllers
 		[HttpPatch("{goalId}/steps/{id}/toggle")]
 		public async Task<IActionResult> ToggleGoalStepComplete(int goalId, int id)
 		{
-			var success = await _goalService.ToggleGoalStepComplete(id);
+			var success = await _goalService.ToggleGoalStepComplete(goalId, id);
 			if (!success) return NotFound();
 			return NoContent();
 		}
@@ -116,7 +120,7 @@ namespace backend.Controllers
 		[HttpPut("{goalId}/steps/order")]
 		public async Task<IActionResult> UpdateGoalStepOrder(int goalId, [FromBody] List<int> orderedIds)
 		{
-			await _goalService.UpdateGoalStepOrder(orderedIds);
+			await _goalService.UpdateGoalStepOrder(goalId, orderedIds);
 			return NoContent();
 		}
 	}

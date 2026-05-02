@@ -5,6 +5,8 @@ namespace backend.Models.Entities
 	{
 		public int Id { get; set; }
 
+		public int GoalId { get; set; }
+
 		public string Title { get; set; } = string.Empty;
 
 		public bool IsCompleted { get; set; }
