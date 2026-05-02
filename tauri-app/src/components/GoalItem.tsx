@@ -1,7 +1,10 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import styles from "./GoalItem.module.css";
 import { Goal, GoalStep } from "../types/goal";
-import { createGoalStep, deleteGoalStep, toggleGoalStepComplete } from "../lib/goals";
+import { createGoalStep, deleteGoalStep, toggleGoalStepComplete, updateGoalStepOrder } from "../lib/goals";
+import { useSortable } from "@dnd-kit/react/sortable";
+import { DragDropProvider } from "@dnd-kit/react";
+import { move } from "@dnd-kit/helpers";
 
 type Props = {
 	goal: Goal;
@@ -9,21 +12,53 @@ type Props = {
 	onToggle: (id: number) => void;
 }
 
+type SortableProps = {
+	step: GoalStep;
+	index: number;
+	onDelete: (id: number) => void;
+	onToggle: (id: number) => void;
+}
+
+function SortableItem({ step, index, onDelete, onToggle }: SortableProps) {
+	const { ref } = useSortable({ id: step.id, index });
+
+	return (
+		<div className={styles.step} ref={ref}>
+			<input
+				type="checkbox"
+				checked={step.isCompleted}
+				onChange={() => onDelete(step.id)}
+				className={styles.checkbox}
+			/>
+			<span className={`${styles.stepTitle} ${step.isCompleted ? styles.completed : ""}`}>
+				{step.title}
+			</span>
+			<button
+				className={styles.deleteButton}
+				onClick={() => onToggle(step.id)}
+			>
+				✕
+			</button>
+		</div>
+	);
+}
+
+
 const GoalItem = forwardRef<HTMLDivElement, Props>(
 	({ goal, onDelete, onToggle }, ref) => {
 		const [expanded, setExpanded] = useState(false);
 		const [steps, setSteps] = useState<GoalStep[]>(goal.steps ?? []);
 		const [newStep, setNewStep] = useState("");
+		const prevOrder = useRef<number[]>([]);
 
 
-		console.log(steps);
 		const handleAddStep = async () => {
 			if (!newStep.trim()) return;
 
 			const step = await createGoalStep(goal.id, {
 				title: newStep
 			});
-			
+
 			setSteps(prev => [...prev, step]);
 			setNewStep("");
 		};
@@ -73,25 +108,28 @@ const GoalItem = forwardRef<HTMLDivElement, Props>(
 
 				{expanded && (
 					<div className={styles.steps}>
-						{steps.map(step => (
-							<div key={step.id} className={styles.step}>
-								<input
-									type="checkbox"
-									checked={step.isCompleted}
-									onChange={() => handleToggleStep(step.id)}
-									className={styles.checkbox}
+						<DragDropProvider
+							onDragOver={(event: any) => {
+								if (!event.operation.source || !event.operation.target) return;
+								setSteps(prev => move(prev, event))
+							}}
+							onDragEnd={() => {
+								const newOrder = steps.map(s => s.id);
+								updateGoalStepOrder(goal.id, newOrder);
+								prevOrder.current = newOrder;
+							}}
+						>
+
+							{steps.map((step, index) => (
+								<SortableItem
+									key={step.id}
+									step={step}
+									index={index}
+									onDelete={handleDeleteStep}
+									onToggle={handleToggleStep}
 								/>
-								<span className={`${styles.stepTitle} ${step.isCompleted ? styles.completed : ""}`}>
-									{step.title}
-								</span>
-								<button
-									className={styles.deleteButton}
-									onClick={() => handleDeleteStep(step.id)}
-								>
-									✕
-								</button>
-							</div>
-						))}
+							))}
+						</DragDropProvider>
 
 						<div className={styles.addStep}>
 							<input
