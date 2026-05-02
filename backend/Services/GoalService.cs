@@ -152,6 +152,11 @@ namespace backend.Services
 
 			goal.IsCompleted = !goal.IsCompleted;
 
+			foreach (var step in goal.Steps)
+			{
+				step.IsCompleted = goal.IsCompleted;
+			}
+
 			await _context.SaveChangesAsync();
 			await _activityLog.Log(userId, ActivityType.Goal, id, LogAction.Updated);
 
