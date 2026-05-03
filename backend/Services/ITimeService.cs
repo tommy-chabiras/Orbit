@@ -7,6 +7,8 @@ namespace backend.Services
 	{
 		DateTime UtcNow { get; }
 
+
 		(DateTime startUtc, DateTime endUtc) GetPeriod(Frequency frequency);
+		DateTime ToUtc(DateTime value);
 	}
 }

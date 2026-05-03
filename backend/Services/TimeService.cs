@@ -47,5 +47,16 @@ namespace backend.Services
 
 			return (startUtc, endUtc);
 		}
+
+
+		public DateTime ToUtc(DateTime value)
+		{
+			var tzId = _currentUser.TimeZoneId;
+			var tz = TimeZoneInfo.FindSystemTimeZoneById(tzId);
+
+			var local = DateTime.SpecifyKind(value, DateTimeKind.Unspecified);
+
+			return TimeZoneInfo.ConvertTimeToUtc(local, tz);
+		}
 	}
 }

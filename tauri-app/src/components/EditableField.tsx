@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type EditableFieldProps<T> = {
 	value: T
 	onSave: (value: T) => void
 	renderDisplay: (value: T) => React.ReactNode
 	type?: 'text' | 'textarea' | 'select' | 'date'
-	options?: { label: string; value: any }[] // for select
+	options?: { label: string; value: any }[]
 	className?: string
 }
 
@@ -19,7 +19,22 @@ export default function EditableField<T>({
 }: EditableFieldProps<T>) {
 
 	const [editing, setEditing] = useState(false)
-	const [localValue, setLocalValue] = useState<any>(value)
+
+	const normalize = (v: any) => v ?? ''
+	const [localValue, setLocalValue] = useState<any>(normalize(value))
+
+	useEffect(() => {
+		if (type === 'date') {
+			setLocalValue(
+				value && typeof value === 'string'
+					? value.slice(0, 10)
+					: ''
+			)
+			return
+		}
+
+		setLocalValue(value ?? '')
+	}, [value, type])
 
 	const startEdit = () => {
 		setLocalValue(value)
@@ -27,10 +42,24 @@ export default function EditableField<T>({
 	}
 
 	const save = () => {
-		setEditing(false)
-		if (localValue !== value) {
-			onSave(localValue)
+		const original =
+			type === 'date'
+				? (value ?? null)
+				: value
+
+		const finalValue =
+			type === 'date'
+				? (localValue === '' ? null : localValue)
+				: localValue
+
+		const changed =
+			finalValue !== original
+
+		if (changed) {
+			onSave(finalValue)
 		}
+
+		setEditing(false)
 	}
 
 	const cancel = () => {
@@ -43,7 +72,6 @@ export default function EditableField<T>({
 		if (e.key === 'Escape') cancel()
 	}
 
-	// handle blur properly (only when leaving whole container)
 	const handleBlurCapture = (e: React.FocusEvent) => {
 		if (!e.currentTarget.contains(e.relatedTarget as Node)) {
 			save()
@@ -82,7 +110,7 @@ export default function EditableField<T>({
 				<input
 					type="date"
 					value={localValue || ''}
-					onChange={e => setLocalValue(e.target.value)}
+					onChange={e => setLocalValue(e.target.value || null)}
 					onKeyDown={handleKeyDown}
 					autoFocus
 				/>

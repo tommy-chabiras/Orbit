@@ -6,11 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-	public class TodoService(AppDbContext context, IUserService currentUser, IActivityLogService activityLog) : ITodoService
+	public class TodoService(AppDbContext context, IUserService currentUser, IActivityLogService activityLog, ITimeService timeService) : ITodoService
 	{
 		private readonly AppDbContext _context = context;
 		private readonly IUserService _currentUser = currentUser;
 		private readonly IActivityLogService _activityLog = activityLog;
+		private readonly ITimeService _timeService = timeService;
 
 		public async Task<List<Todo>> GetTodos(TodoStatus? status, bool? isArchived)
 		{
@@ -70,7 +71,9 @@ namespace backend.Services
 			if (dto.Title != null) todo.Title = dto.Title;
 			if (dto.Priority.HasValue) todo.Priority = (Priority)dto.Priority.Value;
 			if (dto.Description != null) todo.Description = dto.Description;
-			if (dto.Deadline.HasValue) todo.Deadline = dto.Deadline;
+			todo.Deadline = dto.Deadline.HasValue
+				? DateTime.SpecifyKind(dto.Deadline.Value.Date, DateTimeKind.Utc)
+				: null;
 			if (dto.IsArchived.HasValue) todo.IsArchived = dto.IsArchived.Value;
 			if (dto.Status.HasValue)
 			{

@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { Priority, PriorityLabel, Status, Todo } from "../types/todo";
+import { Priority, PriorityLabel, Todo } from "../types/todo";
 import styles from "./Todos.module.css";
 import { DragDropProvider } from "@dnd-kit/react"
-import { createTodo, deleteTodo, getTodos, updateStatus, updateTodosOrder } from "../lib/api";
+import { createTodo, deleteTodo, getTodos, updateStatus, updateTodo, updateTodosOrder } from "../lib/todos";
 import { move } from "@dnd-kit/helpers";
 import TodoItem from "../components/TodoItem";
 import { useSortable } from "@dnd-kit/react/sortable";
@@ -27,7 +27,7 @@ export default function Todos() {
 	const formRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		fetchEntries()
+		fetchEntries();
 	}, [])
 
 	const handleBlur = (e: React.FocusEvent) => {
@@ -53,20 +53,17 @@ export default function Todos() {
 		}
 	}
 
-	const handleStatusUpdate = async (id: number, status: Status) => {
+	const handleUpdate = async (id: number, updates: Partial<Todo>) => {
 		const prev = todos;
 
 		setTodos(prev =>
-			prev.map(t =>
-				t.id === id ? { ...t, status } : t
-			)
+			prev.map(t => t.id === id ? { ...t, ...updates } : t)
 		);
 
-		const success = await updateStatus(id, status);
 
-		if (!success) {
-			setTodos(prev);
-		}
+		const success = await updateTodo(id, updates);
+		if (!success) setTodos(prev);
+
 	};
 
 	const handleCreate = async () => {
@@ -92,14 +89,14 @@ export default function Todos() {
 	const prevOrder = useRef<number[]>([]);
 
 
-	function SortableItem({ todo, index, onStatusChange, onDelete }: SortableProps) {
+	function SortableItem({ todo, index, onUpdate, onDelete }: SortableProps) {
 		const { ref } = useSortable({ id: todo.id, index })
 
 		return (
 			<TodoItem
 				ref={ref}
 				todo={todo}
-				onStatusChange={onStatusChange}
+				onUpdate={onUpdate}
 				onDelete={onDelete}
 			/>
 		)
@@ -194,7 +191,7 @@ export default function Todos() {
 							key={todo.id}
 							todo={todo}
 							index={index}
-							onStatusChange={handleStatusUpdate}
+							onUpdate={handleUpdate}
 							onDelete={handleDelete}
 						/>
 					))}
