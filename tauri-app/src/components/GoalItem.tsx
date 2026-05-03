@@ -27,7 +27,7 @@ function SortableItem({ step, index, onDelete, onToggle }: SortableProps) {
 			<input
 				type="checkbox"
 				checked={step.isCompleted}
-				onChange={() => onDelete(step.id)}
+				onChange={() => onToggle(step.id)}
 				className={styles.checkbox}
 			/>
 			<span className={`${styles.stepTitle} ${step.isCompleted ? styles.completed : ""}`}>
@@ -35,7 +35,7 @@ function SortableItem({ step, index, onDelete, onToggle }: SortableProps) {
 			</span>
 			<button
 				className={styles.deleteButton}
-				onClick={() => onToggle(step.id)}
+				onClick={() => onDelete(step.id)}
 			>
 				✕
 			</button>
