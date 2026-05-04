@@ -32,7 +32,7 @@ export default function Todos() {
 
 	const handleBlur = (e: React.FocusEvent) => {
 		if (formRef.current && !formRef.current.contains(e.relatedTarget as Node)) {
-			if (!title.trim()) setExpanded(false);
+			setExpanded(false);
 		}
 	}
 
