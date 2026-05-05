@@ -13,5 +13,8 @@ namespace backend.Models.Entities
 		public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
 		public int Order { get; set; }
+
+		public ICollection<WorkoutExercise> WorkoutExercises { get; set; } = [];
+
 	}
 }

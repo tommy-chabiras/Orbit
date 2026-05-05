@@ -1,56 +1,54 @@
 using backend.Models.Dtos.Exercise;
-using backend.Models.Entities;
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers
 {
-    [Authorize]
-    [ApiController]
-    [Route("api/exercises")]
-    public class ExerciseController(IExerciseService exerciseService, IWorkoutSessionService workoutSessionService) : ControllerBase
-    {
-        private readonly IExerciseService _exerciseService = exerciseService;
-        private readonly IWorkoutSessionService _workoutSessionService = workoutSessionService;
+	[Authorize]
+	[ApiController]
+	[Route("api/exercises")]
+	public class ExerciseController(IExerciseService exerciseService) : ControllerBase
+	{
+		private readonly IExerciseService _exerciseService = exerciseService;
 
-        // Exercises
-        [HttpGet]
-        public async Task<ActionResult<List<Exercise>>> GetExercises()
-        {
-            return await _exerciseService.GetExercises();
-        }
+		// Exercises
+		[HttpGet]
+		public async Task<ActionResult<List<ExerciseResponseDto>>> GetExercises()
+		{
+			return await _exerciseService.GetExercises();
+		}
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Exercise>> GetExercise(int id)
-        {
-            var exercise = await _exerciseService.GetExercise(id);
-            if (exercise == null) return NotFound();
-            return exercise;
-        }
+		[HttpGet("{id}")]
+		public async Task<ActionResult<ExerciseDetailResponseDto>> GetExercise(int id)
+		{
+			var exercise = await _exerciseService.GetExercise(id);
+			if (exercise == null) return NotFound();
+			return exercise;
+		}
 
-        [HttpPost]
-        public async Task<ActionResult<Exercise>> CreateExercise([FromBody] CreateExerciseDto dto)
-        {
-            var exercise = await _exerciseService.CreateExercise(dto);
-            return CreatedAtAction(nameof(GetExercise), new { id = exercise.Id }, exercise);
-        }
+		[HttpPost]
+		public async Task<ActionResult<ExerciseResponseDto>> CreateExercise([FromBody] CreateExerciseDto dto)
+		{
+			var exercise = await _exerciseService.CreateExercise(dto);
+			return CreatedAtAction(nameof(GetExercise), new { id = exercise.Id }, exercise);
+		}
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateExercise(int id, [FromBody] CreateExerciseDto dto)
-        {
-            var success = await _exerciseService.UpdateExercise(id, dto);
-            if (!success) return NotFound();
-            return NoContent();
-        }
+		[HttpPut("{id}")]
+		public async Task<IActionResult> UpdateExercise(int id, [FromBody] UpdateExerciseDto dto)
+		{
+			var success = await _exerciseService.UpdateExercise(id, dto);
+			if (!success) return NotFound();
+			return NoContent();
+		}
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteExercise(int id)
-        {
-            var success = await _exerciseService.DeleteExercise(id);
-            if (!success) return NotFound();
-            return NoContent();
-        }
+		[HttpDelete("{id}")]
+		public async Task<IActionResult> DeleteExercise(int id)
+		{
+			var success = await _exerciseService.DeleteExercise(id);
+			if (!success) return NotFound();
+			return NoContent();
+		}
 
 		[HttpPut("order")]
 		public async Task<IActionResult> UpdateOrder([FromBody] List<int> orderedIds)
@@ -59,56 +57,46 @@ namespace backend.Controllers
 			return NoContent();
 		}
 
-        // Workout Sessions
-        [HttpGet("sessions")]
-        public async Task<ActionResult<List<WorkoutSession>>> GetSessions()
-        {
-            return await _workoutSessionService.GetSessions();
-        }
+		// Workout Sessions
+		[HttpPost("{exerciseId}/sessions")]
+		public async Task<ActionResult<WorkoutSessionSummaryDto>> CreateSession(int exerciseId, [FromBody] CreateWorkoutSessionDto dto)
+		{
+			var session = await _exerciseService.CreateSession(exerciseId, dto);
+			if (session == null) return NotFound();
+			return Ok(session);
+		}
 
-        [HttpGet("sessions/{id}")]
-        public async Task<ActionResult<WorkoutSession>> GetSession(int id)
-        {
-            var session = await _workoutSessionService.GetSession(id);
-            if (session == null) return NotFound();
-            return session;
-        }
+		[HttpDelete("{exerciseId}/sessions/{sessionId}")]
+		public async Task<IActionResult> DeleteSession(int exerciseId, int sessionId)
+		{
+			var success = await _exerciseService.DeleteSession(exerciseId, sessionId);
+			if (!success) return NotFound();
+			return NoContent();
+		}
 
-        [HttpPost("sessions")]
-        public async Task<ActionResult<WorkoutSession>> CreateSession([FromBody] CreateWorkoutSessionDto dto)
-        {
-            var session = await _workoutSessionService.CreateSession(dto);
-            return CreatedAtAction(nameof(GetSession), new { id = session.Id }, session);
-        }
+		// Sets
+		[HttpPost("{exerciseId}/sessions/{sessionId}/sets")]
+		public async Task<ActionResult<WorkoutSetResponseDto>> AddSet(int exerciseId, int sessionId, [FromBody] CreateWorkoutSetDto dto)
+		{
+			var set = await _exerciseService.AddSet(exerciseId, sessionId, dto);
+			if (set == null) return NotFound();
+			return Ok(set);
+		}
 
-        [HttpDelete("sessions/{id}")]
-        public async Task<IActionResult> DeleteSession(int id)
-        {
-            var success = await _workoutSessionService.DeleteSession(id);
-            if (!success) return NotFound();
-            return NoContent();
-        }
+		[HttpPut("{exerciseId}/sessions/{sessionId}/sets/{setId}")]
+		public async Task<IActionResult> UpdateSet(int exerciseId, int sessionId, int setId, [FromBody] UpdateWorkoutSetDto dto)
+		{
+			var success = await _exerciseService.UpdateSet(exerciseId, sessionId, setId, dto);
+			if (!success) return NotFound();
+			return NoContent();
+		}
 
-        // Sets
-        [HttpGet("sessions/{id}/sets")]
-        public async Task<ActionResult<List<WorkoutSet>>> GetSets(int id)
-        {
-            return await _workoutSessionService.GetSets(id);
-        }
-
-        [HttpPost("sessions/{id}/sets")]
-        public async Task<ActionResult<WorkoutSet>> AddSet(int id, [FromBody] CreateWorkoutSetDto dto)
-        {
-            var set = await _workoutSessionService.AddSet(id, dto);
-            return Ok(set);
-        }
-
-        [HttpDelete("sessions/sets/{id}")]
-        public async Task<IActionResult> DeleteSet(int id)
-        {
-            var success = await _workoutSessionService.DeleteSet(id);
-            if (!success) return NotFound();
-            return NoContent();
-        }
-    }
+		[HttpDelete("{exerciseId}/sessions/{sessionId}/sets/{setId}")]
+		public async Task<IActionResult> DeleteSet(int exerciseId, int sessionId, int setId)
+		{
+			var success = await _exerciseService.DeleteSet(exerciseId, sessionId, setId);
+			if (!success) return NotFound();
+			return NoContent();
+		}
+	}
 }

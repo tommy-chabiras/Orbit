@@ -139,8 +139,6 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
-
                     b.ToTable("Exercises");
                 });
 
@@ -277,6 +275,35 @@ namespace backend.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("backend.Models.Entities.WorkoutExercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ExerciseId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WorkoutSessionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("WorkoutSessionId");
+
+                    b.ToTable("WorkoutExercises");
+                });
+
             modelBuilder.Entity("backend.Models.Entities.WorkoutSession", b =>
                 {
                     b.Property<int>("Id")
@@ -315,9 +342,6 @@ namespace backend.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("ExerciseId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("Reps")
                         .HasColumnType("integer");
 
@@ -327,14 +351,12 @@ namespace backend.Migrations
                     b.Property<decimal>("Weight")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("WorkoutSessionId")
+                    b.Property<int>("WorkoutExerciseId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ExerciseId");
-
-                    b.HasIndex("WorkoutSessionId");
+                    b.HasIndex("WorkoutExerciseId");
 
                     b.ToTable("WorkoutSets");
                 });
@@ -358,15 +380,6 @@ namespace backend.Migrations
                 });
 
             modelBuilder.Entity("backend.Models.Entities.ChecklistEntry", b =>
-                {
-                    b.HasOne("backend.Models.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("backend.Models.Entities.Exercise", b =>
                 {
                     b.HasOne("backend.Models.Entities.User", null)
                         .WithMany()
@@ -406,33 +419,65 @@ namespace backend.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("backend.Models.Entities.WorkoutSession", b =>
+            modelBuilder.Entity("backend.Models.Entities.WorkoutExercise", b =>
                 {
-                    b.HasOne("backend.Models.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("backend.Models.Entities.WorkoutSet", b =>
-                {
-                    b.HasOne("backend.Models.Entities.Exercise", null)
-                        .WithMany()
+                    b.HasOne("backend.Models.Entities.Exercise", "Exercise")
+                        .WithMany("WorkoutExercises")
                         .HasForeignKey("ExerciseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Models.Entities.WorkoutSession", null)
-                        .WithMany()
+                    b.HasOne("backend.Models.Entities.WorkoutSession", "Session")
+                        .WithMany("Exercises")
                         .HasForeignKey("WorkoutSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("backend.Models.Entities.WorkoutSession", b =>
+                {
+                    b.HasOne("backend.Models.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.Entities.WorkoutSet", b =>
+                {
+                    b.HasOne("backend.Models.Entities.WorkoutExercise", "WorkoutExercise")
+                        .WithMany("Sets")
+                        .HasForeignKey("WorkoutExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkoutExercise");
+                });
+
+            modelBuilder.Entity("backend.Models.Entities.Exercise", b =>
+                {
+                    b.Navigation("WorkoutExercises");
                 });
 
             modelBuilder.Entity("backend.Models.Entities.Goal", b =>
                 {
                     b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("backend.Models.Entities.WorkoutExercise", b =>
+                {
+                    b.Navigation("Sets");
+                });
+
+            modelBuilder.Entity("backend.Models.Entities.WorkoutSession", b =>
+                {
+                    b.Navigation("Exercises");
                 });
 #pragma warning restore 612, 618
         }

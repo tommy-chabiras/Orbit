@@ -16,6 +16,8 @@ namespace backend.Data
 		public DbSet<WorkoutSet> WorkoutSets { get; set; }
 		public DbSet<Goal> Goals { get; set; }
 		public DbSet<GoalStep> GoalSteps { get; set; }
+		public DbSet<WorkoutExercise> WorkoutExercises { get; set; }
+
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
@@ -43,30 +45,23 @@ namespace backend.Data
 				.HasForeignKey(t => t.UserId)
 				.OnDelete(DeleteBehavior.Cascade);
 
-			modelBuilder.Entity<WorkoutSet>()
-				.HasOne<WorkoutSession>()
-				.WithMany()
-				.HasForeignKey(w => w.WorkoutSessionId)
-				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<WorkoutExercise>()
+				.HasOne(we => we.Session)
+				.WithMany(s => s.Exercises)
+				.HasForeignKey(we => we.WorkoutSessionId);
+
+
+			modelBuilder.Entity<WorkoutExercise>()
+				.HasOne(we => we.Exercise)
+				.WithMany(e => e.WorkoutExercises)
+				.HasForeignKey(we => we.ExerciseId);
+
 
 			modelBuilder.Entity<WorkoutSet>()
-				.HasOne<Exercise>()
-				.WithMany()
-				.HasForeignKey(w => w.ExerciseId)
-				.OnDelete(DeleteBehavior.Cascade);
-
-			modelBuilder.Entity<Exercise>()
-				.HasOne<User>()
-				.WithMany()
-				.HasForeignKey(e => e.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
-
-			modelBuilder.Entity<WorkoutSession>()
-				.HasOne<User>()
-				.WithMany()
-				.HasForeignKey(w => w.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
-
+				.HasOne(s => s.WorkoutExercise)
+				.WithMany(we => we.Sets)
+				.HasForeignKey(s => s.WorkoutExerciseId);
 
 			modelBuilder.Entity<Goal>()
 				.HasMany(g => g.Steps)
