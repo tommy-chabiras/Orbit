@@ -45,23 +45,31 @@ namespace backend.Data
 				.HasForeignKey(t => t.UserId)
 				.OnDelete(DeleteBehavior.Cascade);
 
+			modelBuilder.Entity<Exercise>()
+				.HasOne<User>()
+				.WithMany()
+				.HasForeignKey(t => t.UserId)
+				.OnDelete(DeleteBehavior.Cascade);
 
 			modelBuilder.Entity<WorkoutExercise>()
 				.HasOne(we => we.Session)
 				.WithMany(s => s.Exercises)
-				.HasForeignKey(we => we.WorkoutSessionId);
+				.HasForeignKey(we => we.WorkoutSessionId)
+				.OnDelete(DeleteBehavior.Cascade);
 
 
 			modelBuilder.Entity<WorkoutExercise>()
 				.HasOne(we => we.Exercise)
 				.WithMany(e => e.WorkoutExercises)
-				.HasForeignKey(we => we.ExerciseId);
+				.HasForeignKey(we => we.ExerciseId)
+				.OnDelete(DeleteBehavior.Restrict);
 
 
 			modelBuilder.Entity<WorkoutSet>()
 				.HasOne(s => s.WorkoutExercise)
 				.WithMany(we => we.Sets)
-				.HasForeignKey(s => s.WorkoutExerciseId);
+				.HasForeignKey(s => s.WorkoutExerciseId)
+				.OnDelete(DeleteBehavior.Cascade);;
 
 			modelBuilder.Entity<Goal>()
 				.HasMany(g => g.Steps)

@@ -26,6 +26,7 @@ export const register = async (username: string, password: string) => {
 // Checklist
 export const getChecklist = async () => {
 	const res = await api.get("/checklist")
+	console.log(res.data)
 	return res.data
 }
 
@@ -69,7 +70,6 @@ export const uncompleteEntry = async (id: number) => {
 export const updateChecklistOrder = async (orderedIds: number[]) => {
 	await api.put("/checklist/order", orderedIds)
 }
-
 
 export const getCalendar = async (year: number) => {
 	const res = await api.get(`/checklist/calendar?year=${year}`)

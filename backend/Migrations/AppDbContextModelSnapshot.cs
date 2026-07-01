@@ -139,6 +139,8 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("Exercises");
                 });
 
@@ -380,6 +382,15 @@ namespace backend.Migrations
                 });
 
             modelBuilder.Entity("backend.Models.Entities.ChecklistEntry", b =>
+                {
+                    b.HasOne("backend.Models.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.Entities.Exercise", b =>
                 {
                     b.HasOne("backend.Models.Entities.User", null)
                         .WithMany()

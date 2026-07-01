@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Priority, PriorityLabel, Todo } from "../types/todo";
 import styles from "./Todos.module.css";
 import { DragDropProvider } from "@dnd-kit/react"
-import { createTodo, deleteTodo, getTodos, updateStatus, updateTodo, updateTodosOrder } from "../lib/todos";
+import { createTodo, deleteTodo, getTodos, updateTodo, updateTodosOrder } from "../lib/todos";
 import { move } from "@dnd-kit/helpers";
 import TodoItem from "../components/TodoItem";
 import { useSortable } from "@dnd-kit/react/sortable";

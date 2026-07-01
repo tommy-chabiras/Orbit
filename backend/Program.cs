@@ -22,6 +22,7 @@ builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
 builder.Services.AddScoped<ITodoService, TodoService>();
 builder.Services.AddScoped<IChecklistService, ChecklistService>();
 builder.Services.AddScoped<IGoalService, GoalService>();
+builder.Services.AddScoped<IExerciseService, ExerciseService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(

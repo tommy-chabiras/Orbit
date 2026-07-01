@@ -42,6 +42,8 @@ export default function Checklist({ onComplete }: Props) {
 	const [frequency, setFrequency] = useState<Frequency>('Daily');
 	const [targetCount, setTargetCount] = useState(1);
 	const [adding, setAdding] = useState(false);
+	const prevOrder = useRef<number[]>([]);
+
 
 	const fetchEntries = async () => {
 		const data = await getChecklist();
@@ -141,7 +143,6 @@ export default function Checklist({ onComplete }: Props) {
 		setTargetCount(1);
 	}
 
-	const prevOrder = useRef<number[]>([]);
 
 	if (loading) return <p>Loading...</p>;
 
