@@ -1,6 +1,6 @@
 import { move } from "@dnd-kit/helpers"
 import ExerciseCard from "../components/ExerciseCard"
-import { createExercise, getExercises, updateExerciseOrder } from "../lib/exercises"
+import { createExercise, deleteExercise, getExercises, updateExerciseOrder } from "../lib/exercises"
 import type { Exercise } from "../types/exercise"
 import styles from "./Exercises.module.css"
 import { useEffect, useRef, useState } from "react"
@@ -10,16 +10,25 @@ import { useSortable } from "@dnd-kit/react/sortable"
 type SortableProps = {
 	exercise: Exercise
 	index: number
+	onContextMenu: (e: React.MouseEvent, id: number) => void;
 }
 
+type MenuState =
+	| null
+	| {
+		x: number;
+		y: number;
+		exerciseId?: number;
+	};
 
-function SortableItem({ exercise, index }: SortableProps) {
+function SortableItem({ exercise, index, onContextMenu }: SortableProps) {
 	const { ref } = useSortable({ id: exercise.id, index })
 
 	return (
 		<ExerciseCard
 			ref={ref}
 			exercise={exercise}
+			onContextMenu={(e) => onContextMenu(e, exercise.id)}
 		/>
 
 	)
@@ -29,10 +38,21 @@ export default function Exercises() {
 	const [exercises, setExercises] = useState<Exercise[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [expanded, setExpanded] = useState(false);
-	const [title, setTitle] = useState("");
+	const [name, setName] = useState("");
 	const [description, setDescription] = useState("");
 	const prevOrder = useRef<number[]>([]);
+	const [menu, setMenu] = useState<MenuState>(null);
 
+
+	const onContextMenu = (e: React.MouseEvent, id: number) => {
+		e.preventDefault();
+
+		setMenu({
+			x: e.clientX,
+			y: e.clientY,
+			exerciseId: id,
+		});
+	};
 
 	const formRef = useRef<HTMLFormElement>(null);
 
@@ -44,24 +64,55 @@ export default function Exercises() {
 	}
 
 	useEffect(() => {
-		fetchExercises()
-	}, [])
+    fetchExercises();
+}, []);
+
+	useEffect(() => {
+		const handlePointerDown = (e: PointerEvent) => {
+			if (!menu) return;
+
+			if (e.button === 0 || e.button === 2) {
+				setMenu(null);
+				return;
+			}
+		};
+
+		window.addEventListener("pointerdown", handlePointerDown);
+
+		return () => {
+			window.removeEventListener("pointerdown", handlePointerDown);
+		};
+	}, [menu])
 
 
 
-	const handleCreate = async () => {
-		if (!title.trim()) return;
+	const handleCreate = async (e: any) => {
+		e.preventDefault();
+
+		if (!name.trim()) return;
 
 		const newExercise = await createExercise({
-			title,
+			name,
 			description
 		});
 
 		setExercises(prev => [...prev, newExercise]);
 
-		setTitle("");
+		setName("");
 		setDescription("");
 		setExpanded(false);
+	}
+
+	const handleDelete = async (id: number) => {
+
+		const prev = exercises;
+		setExercises(prev => prev.filter(p => p.id !== id));
+
+
+
+		const success = await deleteExercise(id);
+		if (!success) setExercises(prev);
+		setMenu(null);
 	}
 
 	const handleBlur = (e: React.FocusEvent) => {
@@ -73,7 +124,7 @@ export default function Exercises() {
 	if (loading) return <p>Loading...</p>;
 
 	return (
-		<div>
+		<div >
 			<h1>Exercise</h1>
 			<div className={styles.wrapper}>
 
@@ -87,16 +138,17 @@ export default function Exercises() {
 						</button>
 					)}
 					{expanded && (
-						<form className={styles.form} ref={formRef} onBlur={handleBlur} tabIndex={-1}>
+						<form onSubmit={handleCreate} className={styles.form} ref={formRef} onBlur={handleBlur} tabIndex={-1}>
 							<div className={styles.form_top}>
-								<input className={styles.input} type="text" placeholder="Add new exercise..." autoFocus />
-								<button className={styles.form_btn}>Add</button>
+								<input className={styles.input} type="text" placeholder="Add new exercise..." onChange={(e) => setName(e.target.value)} autoFocus />
+								<button type="submit" className={styles.form_btn}>Add</button>
 							</div>
-							<textarea placeholder="Enter a description..."></textarea>
+							<textarea placeholder="Enter a description..." onChange={(e) => setDescription(e.target.value)}></textarea>
 						</form>
 					)}
 				</div>
 			</div>
+
 			<div className={styles.exercise_con}>
 				<DragDropProvider
 					onDragOver={(event: any) => {
@@ -115,11 +167,40 @@ export default function Exercises() {
 							key={exercise.id}
 							exercise={exercise}
 							index={index}
+							onContextMenu={onContextMenu}
 						/>
 					))}
 				</DragDropProvider>
 			</div>
+			{menu && (
+				<div
+					className="contextMenu"
+					style={{
+						position: "fixed",
+						top: menu.y,
+						left: menu.x,
+					}}
+					onPointerDown={(e) => e.stopPropagation()}
+					onClick={(e) => e.stopPropagation()}
+				>
+					{menu?.exerciseId != null && (
+						<>
+							<button onClick={async () => {
+								const id = menu.exerciseId!;
+								setMenu(null);
+								await handleDelete(id);
+							}}>
+								Delete
+							</button>
 
-		</div>
+							<button onClick={() => handleUpdate(menu.exerciseId!)}>
+								Edit
+							</button>
+						</>
+					)}
+				</div>
+			)
+			}
+		</div >
 	)
 }

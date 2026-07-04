@@ -1,6 +1,6 @@
 export type Exercise = {
 	id: number
-	title: string
+	name: string
 	description?: string
 	order: number
 }

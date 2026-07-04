@@ -1,8 +1,11 @@
 .container {
 	padding: 20px;
-	background-color: var(--surface-color);
     height: 250px;
-	flex: 0 1 200px;
 	border-radius: var(--border-r);
 
+}
+
+p {
+	pointer-events: none;
+	user-select: none;
 }
