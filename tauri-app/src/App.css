@@ -71,7 +71,8 @@ h1 {
 
 input,
 button,
-textarea {
+textarea,
+.input {
 	border-radius: var(--border-r);
 	border: 1px solid transparent;
 	padding: 0.6em 1.2em;
@@ -92,7 +93,8 @@ textarea {
 }
 
 input,
-textarea {
+textarea,
+.input {
 	border-radius: var(--border-r);
 	border: 1px solid #333;
 	padding: 0.8em 1em;
@@ -107,6 +109,19 @@ textarea {
 	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
 
 	outline: none;
+}
+
+.editable_input {
+	border-radius: var(--border-r);
+	border: 1px solid #333;
+	padding: 0.8em 1em;
+	font-size: 0.9rem;
+	font-weight: 500;
+	font-family: inherit;
+
+	color: var(--text-color);
+
+
 }
 
 button {

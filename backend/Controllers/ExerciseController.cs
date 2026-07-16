@@ -20,9 +20,9 @@ namespace backend.Controllers
 		}
 
 		[HttpGet("{id}")]
-		public async Task<ActionResult<ExerciseDetailResponseDto>> GetExercise(int id)
+		public async Task<ActionResult<ExerciseDetailResponseDto>> GetExerciseDetails(int id)
 		{
-			var exercise = await _exerciseService.GetExercise(id);
+			var exercise = await _exerciseService.GetExerciseDetails(id);
 			if (exercise == null) return NotFound();
 			return exercise;
 		}
@@ -31,7 +31,7 @@ namespace backend.Controllers
 		public async Task<ActionResult<ExerciseResponseDto>> CreateExercise([FromBody] CreateExerciseDto dto)
 		{
 			var exercise = await _exerciseService.CreateExercise(dto);
-			return CreatedAtAction(nameof(GetExercise), new { id = exercise.Id }, exercise);
+			return CreatedAtAction(nameof(GetExerciseDetails), new { id = exercise.Id }, exercise);
 		}
 
 		[HttpPut("{id}")]
@@ -59,9 +59,9 @@ namespace backend.Controllers
 
 		// Workout Sessions
 		[HttpPost("{exerciseId}/sessions")]
-		public async Task<ActionResult<WorkoutSessionSummaryDto>> CreateSession(int exerciseId, [FromBody] CreateWorkoutSessionDto dto)
+		public async Task<ActionResult<WorkoutSessionSummaryDto>> CreateSession(int exerciseId)
 		{
-			var session = await _exerciseService.CreateSession(exerciseId, dto);
+			var session = await _exerciseService.CreateSession(exerciseId);
 			if (session == null) return NotFound();
 			return Ok(session);
 		}
@@ -73,6 +73,15 @@ namespace backend.Controllers
 			if (!success) return NotFound();
 			return NoContent();
 		}
+
+		[HttpGet("{exerciseId}/today")]
+		public async Task<ActionResult<WorkoutSessionSummaryDto>> GetOrCreateSession(int exerciseId)
+		{
+			var session = await _exerciseService.GetOrCreateSession(exerciseId);
+			if (session == null) return NotFound();
+			return Ok(session);
+		}
+
 
 		// Sets
 		[HttpPost("{exerciseId}/sessions/{sessionId}/sets")]

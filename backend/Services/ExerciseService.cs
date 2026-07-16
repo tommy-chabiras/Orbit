@@ -6,11 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
 {
-	public class ExerciseService(AppDbContext context, IUserService currentUser, IActivityLogService activityLog) : IExerciseService
+	public class ExerciseService(AppDbContext context, IUserService currentUser, IActivityLogService activityLog, ITimeService timeService) : IExerciseService
 	{
 		private readonly AppDbContext _context = context;
 		private readonly IUserService _currentUser = currentUser;
 		private readonly IActivityLogService _activityLog = activityLog;
+		private readonly ITimeService _timeService = timeService;
 
 		// Exercises
 		public async Task<List<ExerciseResponseDto>> GetExercises()
@@ -30,7 +31,7 @@ namespace backend.Services
 				.ToListAsync();
 		}
 
-		public async Task<ExerciseDetailResponseDto?> GetExercise(int id)
+		public async Task<ExerciseDetailResponseDto?> GetExerciseDetails(int id)
 		{
 			var userId = _currentUser.UserId;
 
@@ -152,7 +153,7 @@ namespace backend.Services
 		}
 
 		// Sessions
-		public async Task<WorkoutSessionSummaryDto?> CreateSession(int exerciseId, CreateWorkoutSessionDto dto)
+		public async Task<WorkoutSessionSummaryDto?> CreateSession(int exerciseId)
 		{
 			var userId = _currentUser.UserId;
 
@@ -167,24 +168,19 @@ namespace backend.Services
 			var session = new WorkoutSession
 			{
 				UserId = userId,
-				Date = dto.Date.HasValue
-					? DateTime.SpecifyKind(dto.Date.Value, DateTimeKind.Utc)
-					: DateTime.UtcNow,
-				Notes = dto.Notes,
+				Date = DateTime.UtcNow,
 				CreatedAt = DateTime.UtcNow
 			};
 
-			_context.WorkoutSessions.Add(session);
-			await _context.SaveChangesAsync();
 
 			var workoutExercise = new WorkoutExercise
 			{
-				WorkoutSessionId = session.Id,
+				Session = session,
 				ExerciseId = exerciseId,
-				Notes = dto.Notes,
 				Order = maxOrder + 1
 			};
 
+			_context.WorkoutSessions.Add(session);
 			_context.WorkoutExercises.Add(workoutExercise);
 			await _context.SaveChangesAsync();
 
@@ -197,6 +193,79 @@ namespace backend.Services
 				Notes = workoutExercise.Notes,
 				Sets = []
 			};
+		}
+
+
+		public async Task<WorkoutSessionSummaryDto?> GetOrCreateSession(int exerciseId)
+		{
+			var userId = _currentUser.UserId;
+			var today = _timeService.UtcNow.Date;
+
+			var exercise = await _context.Exercises
+				.FirstOrDefaultAsync(e => e.Id == exerciseId && e.UserId == userId);
+			if (exercise == null) return null;
+
+
+			var existing = await _context.WorkoutExercises
+				.Include(we => we.Session)
+				.Include(we => we.Sets)
+				.FirstOrDefaultAsync(we =>
+					we.ExerciseId == exerciseId &&
+					we.Session.UserId == userId &&
+					we.Session.Date.Date == today);
+
+			if (existing != null)
+			{
+				return new WorkoutSessionSummaryDto
+				{
+					Id = existing.Session.Id,
+					Date = existing.Session.Date,
+					Notes = existing.Notes,
+					Sets = existing.Sets.OrderBy(s => s.SetNumber).Select(s => new WorkoutSetResponseDto
+					{
+						Id = s.Id,
+						SetNumber = s.SetNumber,
+						Reps = s.Reps,
+						Weight = s.Weight
+					}).ToList()
+				};
+			}
+
+			var maxOrder = await _context.WorkoutExercises
+				.Where(we => we.Session.UserId == userId)
+				.MaxAsync(we => (int?)we.Order) ?? -1;
+
+			var session = new WorkoutSession
+			{
+				UserId = userId,
+				Date = DateTime.UtcNow,
+				CreatedAt = DateTime.UtcNow
+			};
+
+
+			var workoutExercise = new WorkoutExercise
+			{
+				Session = session,
+				ExerciseId = exerciseId,
+				Order = maxOrder + 1
+			};
+
+
+			_context.WorkoutSessions.Add(session);
+			_context.WorkoutExercises.Add(workoutExercise);
+
+			await _context.SaveChangesAsync();
+
+			await _activityLog.Log(userId, ActivityType.WorkoutSession, session.Id, LogAction.Created);
+
+			return new WorkoutSessionSummaryDto
+			{
+				Id = session.Id,
+				Date = session.Date,
+				Notes = workoutExercise.Notes,
+				Sets = []
+			};
+
 		}
 
 		public async Task<bool> DeleteSession(int exerciseId, int sessionId)

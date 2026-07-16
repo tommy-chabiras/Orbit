@@ -435,7 +435,7 @@ namespace backend.Migrations
                     b.HasOne("backend.Models.Entities.Exercise", "Exercise")
                         .WithMany("WorkoutExercises")
                         .HasForeignKey("ExerciseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("backend.Models.Entities.WorkoutSession", "Session")

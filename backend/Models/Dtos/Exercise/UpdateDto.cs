@@ -10,6 +10,8 @@ namespace backend.Models.Dtos.Exercise
 	{
 		public DateTime? Date { get; set; }
 		public string? Notes { get; set; }
+		public List<CreateWorkoutSetDto> Sets { get; set; } = [];
+
 	}
 
 	public class UpdateWorkoutExerciseDto

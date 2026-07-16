@@ -1,4 +1,5 @@
 
+import { WorkoutSession } from "../types/exercise";
 import api from "./api";
 
 export const getExercises = async () => {
@@ -6,7 +7,7 @@ export const getExercises = async () => {
 	return res.data;
 }
 
-export const getExercise = async (id: number) => {
+export const getExerciseDetails = async (id: number) => {
 	const res = await api.get(`/exercises/${id}`);
 	return res.data;
 }
@@ -34,8 +35,8 @@ export const updateExerciseOrder = async (orderedIds: number[]) => {
 }
 
 // Workout Sessions
-export const createSession = async (exerciseId: number, date?: string, notes?: string) => {
-	const res = await api.post(`/exercises/${exerciseId}/sessions`, { date, notes });
+export const createSession = async (exerciseId: number, session: WorkoutSession) => {
+	const res = await api.post(`/exercises/${exerciseId}/sessions`, session);
 	return res.data;
 }
 
@@ -44,6 +45,10 @@ export const deleteSession = async (exerciseId: number, sessionId: number) => {
 	return res.status >= 200 && res.status < 300;
 }
 
+export const getTodaySession = async (exerciseId: number) => {
+	const res = await api.get(`/exercises/${exerciseId}/today`);
+	return res.data;
+}
 
 // Sets
 export const addSet = async (exerciseId: number, sessionId: number, reps: number, weight: number) => {

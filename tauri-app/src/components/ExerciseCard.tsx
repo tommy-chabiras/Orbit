@@ -1,6 +1,7 @@
 import { forwardRef } from "react"
 import styles from "./ExerciseCard.module.css"
 import { Exercise } from "../types/exercise";
+import { useNavigate } from "react-router-dom";
 
 
 type Props = {
@@ -12,11 +13,16 @@ type Props = {
 
 const ExerciseCard = forwardRef<HTMLButtonElement, Props>(({ exercise, onContextMenu }, ref) => {
 
-
+	const navigate = useNavigate();
 
 	return (
 
-		<button ref={ref} className={styles.container} onContextMenu={onContextMenu}>
+		<button
+			ref={ref}
+			className={styles.container}
+			onClick={() => navigate(`/exercise/${exercise.id}`)}
+			onContextMenu={onContextMenu}
+		>
 			<p>{exercise.name}</p>
 			<p>{exercise.description}</p>
 		</button>
