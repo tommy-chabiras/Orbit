@@ -1,5 +1,5 @@
 
-import { WorkoutSession } from "../types/exercise";
+import { WorkoutSession, WorkoutSet } from "../types/exercise";
 import api from "./api";
 
 export const getExercises = async () => {
@@ -51,13 +51,13 @@ export const getTodaySession = async (exerciseId: number) => {
 }
 
 // Sets
-export const addSet = async (exerciseId: number, sessionId: number, reps: number, weight: number) => {
-	const res = await api.post(`/exercises/${exerciseId}/sessions/${sessionId}/sets`, { reps, weight });
+export const addSet = async (exerciseId: number, sessionId: number, set: WorkoutSet): Promise<WorkoutSet> => {
+	const res = await api.post(`/exercises/${exerciseId}/sessions/${sessionId}/sets`, set);
 	return res.data;
 }
 
-export const updateSet = async (exerciseId: number, sessionId: number, setId: number, reps: number, weight: number) => {
-	const res = await api.put(`/exercises/${exerciseId}/sessions/${sessionId}/sets/${setId}`, { reps, weight });
+export const updateSet = async (exerciseId: number, sessionId: number, set: WorkoutSet) => {
+	const res = await api.put(`/exercises/${exerciseId}/sessions/${sessionId}/sets/${set.id}`, set);
 	return res.status >= 200 && res.status < 300;
 }
 
