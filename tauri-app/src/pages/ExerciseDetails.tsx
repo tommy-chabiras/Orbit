@@ -86,37 +86,39 @@ export default function ExerciseDetails() {
 
 	return (
 		<>
-			<div>
+			<div className={styles.container}>
 				<h1>{exercise.name}</h1>
 				{exercise.description && <p>{exercise.description}</p>}
 
-				{sets.map(s => (
+				<div className={styles.set_container} >
+					<div className={styles.row_container} >
+						{sets.map(s => (
 
-					<div className={styles.set_container} key={s.setNumber}>
 
-						<div className={styles.set_row}>
-							<div className={styles.input_con}>
-								<label>Weight</label>
-								<input className={`${styles.input} input`}
-									value={s.weight}
-									onChange={(e) => handleSetUpdate("weight", Number(e.target.value), s)}
-									onBlur={() => handleSetBlur(s)}
-								/>
+							<div className={styles.set_row} key={s.setNumber}>
+								<div className={styles.input_con}>
+									<label>Weight</label>
+									<input className={`${styles.input} input`}
+										value={s.weight}
+										onChange={(e) => handleSetUpdate("weight", Number(e.target.value), s)}
+										onBlur={() => handleSetBlur(s)}
+									/>
+								</div>
+								<div className={styles.input_con}>
+									<label>Reps</label>
+									<input
+										className={`${styles.input} input`}
+										value={s.reps}
+										onChange={(e) => handleSetUpdate("reps", Number(e.target.value), s)}
+										onBlur={() => handleSetBlur(s)}
+									/>
+								</div>
+								<button onClick={() => handleSetDelete(s)}>Delete</button>
 							</div>
-							<div className={styles.input_con}>
-								<label>Reps</label>
-								<input
-									className={`${styles.input} input`}
-									value={s.reps}
-									onChange={(e) => handleSetUpdate("reps", Number(e.target.value), s)}
-									onBlur={() => handleSetBlur(s)}
-								/>
-							</div>
-							<button onClick={() => handleSetDelete(s)}>Delete</button>
-						</div>
+						))}
 					</div>
-				))}
-				<button className={styles.set_btn} onClick={handleAddSet}>Add Set</button>
+					<button className={styles.set_btn} onClick={handleAddSet}>Add Set</button>
+				</div>
 				<div>
 
 				</div>

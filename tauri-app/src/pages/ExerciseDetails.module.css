@@ -1,7 +1,20 @@
+.container {
+	height: 100%;
+}
+
+
 .set_container {
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
+	height: 40%;
+}
+
+.row_container {
+	display: flex;
+	flex-direction: column;
+
+	overflow-y: scroll;
+
 }
 
 .set_row {
