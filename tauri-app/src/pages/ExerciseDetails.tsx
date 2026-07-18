@@ -52,11 +52,20 @@ export default function ExerciseDetails() {
 		console.log(sets);
 	}, [sets])
 
-	const handleAddSet = () => {
+	const handleAddSet = async () => {
 		const nextSetNum = setNum + 1;
-		setSetNum(nextSetNum);
-		setSets(prev => [...prev, { reps: 0, weight: 0, setNumber: nextSetNum }]);
 
+		const set: WorkoutSet = {
+			setNumber: nextSetNum,
+			reps: 0,
+			weight: 0,
+		};
+		
+		setSetNum(nextSetNum);
+		setSets(prev => [...prev, set]);
+
+		const created = await addSet(Number(id), todaySession!.id, set);
+		setSets(prev => prev.map((s) => s.setNumber === set.setNumber ? { ...s, id: created.id } : s));
 	}
 
 	const handleSetUpdate = async (field: "reps" | "weight", val: number, set: WorkoutSet) => {
@@ -67,10 +76,7 @@ export default function ExerciseDetails() {
 		if (set.id) {
 			await updateSet(Number(id), todaySession!.id, set);
 		}
-		else {
-			const created = await addSet(Number(id), todaySession!.id, set);
-			setSets(prev => prev.map((s) => s.setNumber === set.setNumber ? { ...s, id: created.id } : s));
-		}
+
 	}
 
 	const handleSetDelete = async (set: WorkoutSet) => {
