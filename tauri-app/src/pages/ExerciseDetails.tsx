@@ -16,15 +16,17 @@ export default function ExerciseDetails() {
 		if (!id) return;
 
 		const fetchData = async () => {
-			const [exerciseData, sessionData] = await Promise.all<ExerciseDetail>([
+			const [exerciseData, sessionData] = await Promise.all([
 				getExerciseDetails(Number(id)),
+				getTodaySession(Number(id)),
 			]);
+
 			setExercise(exerciseData);
+			setTodaySession(sessionData);
 
 			if (exerciseData) {
-				const sessions = exerciseData.sessions
-
-
+				const sessions: WorkoutSession[] = exerciseData.sessions;
+				const todaySession: WorkoutSession = sessionData; 
 				if (sessions.length > 0) {
 
 					const isToday = (date: string) => {
@@ -38,14 +40,11 @@ export default function ExerciseDetails() {
 						);
 					};
 
-					const todaySession = sessions.find((s) => isToday(s.date));
 					const oldSessions = sessions.filter((s) => !isToday(s.date) && s.sets.length > 0);
 
-					setTodaySession(todaySession);
 					setOldSessions(oldSessions);
 
 					if (todaySession && todaySession.sets?.length > 0) {
-
 						const mappedSets = todaySession.sets.map((s: WorkoutSet) => ({
 							id: s.id,
 							reps: s.reps,
@@ -57,8 +56,6 @@ export default function ExerciseDetails() {
 						const maxSetNum = Math.max(...mappedSets.map((s: WorkoutSet) => s.setNumber));
 						setSetNum(maxSetNum);
 					}
-
-
 				}
 			}
 		}
@@ -71,11 +68,6 @@ export default function ExerciseDetails() {
 	function editField() {
 		setEditing(true);
 	}
-
-
-	useEffect(() => {
-		console.log(oldSessions);
-	}, [oldSessions])
 
 	const handleAddSet = async () => {
 		const nextSetNum = setNum + 1;
