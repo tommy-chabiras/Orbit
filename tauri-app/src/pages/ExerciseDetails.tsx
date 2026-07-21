@@ -1,41 +1,66 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { addSet, deleteSet, getExerciseDetails, getTodaySession, updateSet } from "../lib/exercises";
-import { Exercise, WorkoutSession, WorkoutSet } from "../types/exercise";
+import { Exercise, ExerciseDetail, WorkoutSession, WorkoutSet } from "../types/exercise";
 import styles from "./ExerciseDetails.module.css"
 
 export default function ExerciseDetails() {
 	const { id } = useParams();
 	const [todaySession, setTodaySession] = useState<WorkoutSession>();
-	const [exercise, setExercise] = useState<Exercise>();
+	const [exercise, setExercise] = useState<ExerciseDetail>();
 	const [sets, setSets] = useState<WorkoutSet[]>([]);
 	const [setNum, setSetNum] = useState<number>(0);
-
+	const [oldSessions, setOldSessions] = useState<WorkoutSession[]>();
 
 	useEffect(() => {
 		if (!id) return;
 
 		const fetchData = async () => {
-			const [exerciseData, sessionData] = await Promise.all([
+			const [exerciseData, sessionData] = await Promise.all<ExerciseDetail>([
 				getExerciseDetails(Number(id)),
-				getTodaySession(Number(id))
 			]);
 			setExercise(exerciseData);
-			setTodaySession(sessionData);
 
-			if (sessionData?.sets?.length > 0) {
-				const mappedSets = sessionData.sets.map((s: WorkoutSet) => ({
-					id: s.id,
-					reps: s.reps,
-					weight: s.weight,
-					setNumber: s.setNumber
-				}));
-				setSets(mappedSets);
+			if (exerciseData) {
+				const sessions = exerciseData.sessions
 
-				const maxSetNum = Math.max(...mappedSets.map((s: WorkoutSet) => s.setNumber));
-				setSetNum(maxSetNum);
+
+				if (sessions.length > 0) {
+
+					const isToday = (date: string) => {
+						const d = new Date(date);
+						const today = new Date();
+
+						return (
+							d.getFullYear() === today.getFullYear() &&
+							d.getMonth() === today.getMonth() &&
+							d.getDate() === today.getDate()
+						);
+					};
+
+					const todaySession = sessions.find((s) => isToday(s.date));
+					const oldSessions = sessions.filter((s) => !isToday(s.date) && s.sets.length > 0);
+
+					setTodaySession(todaySession);
+					setOldSessions(oldSessions);
+
+					if (todaySession && todaySession.sets?.length > 0) {
+
+						const mappedSets = todaySession.sets.map((s: WorkoutSet) => ({
+							id: s.id,
+							reps: s.reps,
+							weight: s.weight,
+							setNumber: s.setNumber
+						}));
+						setSets(mappedSets);
+
+						const maxSetNum = Math.max(...mappedSets.map((s: WorkoutSet) => s.setNumber));
+						setSetNum(maxSetNum);
+					}
+
+
+				}
 			}
-
 		}
 
 		fetchData();
@@ -49,8 +74,8 @@ export default function ExerciseDetails() {
 
 
 	useEffect(() => {
-		console.log(sets);
-	}, [sets])
+		console.log(oldSessions);
+	}, [oldSessions])
 
 	const handleAddSet = async () => {
 		const nextSetNum = setNum + 1;
@@ -60,7 +85,7 @@ export default function ExerciseDetails() {
 			reps: 0,
 			weight: 0,
 		};
-		
+
 		setSetNum(nextSetNum);
 		setSets(prev => [...prev, set]);
 
@@ -126,7 +151,32 @@ export default function ExerciseDetails() {
 					<button className={styles.set_btn} onClick={handleAddSet}>Add Set</button>
 				</div>
 				<div>
-
+					<h2>Previous Sessions</h2>
+					<div className={styles.session_container} >
+						{oldSessions?.map(session => (
+							<div className={styles.session_card}>
+								<h3>{session.date}</h3>
+								<div className={styles.card_set}>
+									{session.sets.map(set => (
+										<div className={styles.set_con}>
+											<div>
+												<p>Set:</p>
+												<p>#{set.setNumber}</p>
+											</div>
+											<div>
+												<p>Reps:</p>
+												<p>{set.reps}</p>
+											</div>
+											<div>
+												<p>Weight:</p>
+												<p>{set.weight}</p>
+											</div>
+										</div>
+									))}
+								</div>
+							</div>
+						))}
+					</div>
 				</div>
 			</div>
 		</>

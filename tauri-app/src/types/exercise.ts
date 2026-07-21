@@ -9,19 +9,19 @@ export type ExerciseDetail = {
 	id: number
 	name: string
 	description?: string
-	sessions: WorkoutSession
+	sessions: WorkoutSession[]
 }
 
 export type WorkoutSession = {
 	id: number
-	date: Date
+	date: string
 	notes?: string
-	sets: WorkoutSet
+	sets: WorkoutSet[]
 }
 
 export type WorkoutSet = {
 	id?: number
-	setNumber? : number
+	setNumber : number
 	reps: number
 	weight: number
 }
