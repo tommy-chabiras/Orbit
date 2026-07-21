@@ -58,3 +58,8 @@ backend/appsettings.Development.json
 # =========================
 logs/
 *.log
+
+
+# Build results
+bin/
+obj/
