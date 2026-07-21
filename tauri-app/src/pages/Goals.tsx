@@ -15,11 +15,12 @@ type SortableProps = {
 }
 
 function SortableItem({ goal, index, onDelete, onToggle }: SortableProps) {
-	const { ref } = useSortable({ id: goal.id, index });
+	const { ref, handleRef } = useSortable({ id: goal.id, index });
 
 	return (
 		<GoalItem
 			ref={ref}
+			handleref={handleRef}
 			goal={goal}
 			onDelete={onDelete}
 			onToggle={onToggle}
@@ -84,27 +85,29 @@ export default function Goals() {
 				<button onClick={handleCreate} className={styles.button}>Add</button>
 			</div>
 
-			<DragDropProvider
-				onDragOver={(event: any) => {
-					if (!event.operation.source || !event.operation.target) return;
-					setGoals(prev => move(prev, event));
-				}}
-				onDragEnd={() => {
-					const newOrder = goals.map(g => g.id);
-					updateGoalOrder(newOrder);
-					prevOrder.current = newOrder;
-				}}
-			>
-				{goals.map((goal, index) => (
-					<SortableItem
-						key={goal.id}
-						goal={goal}
-						index={index}
-						onDelete={handleDelete}
-						onToggle={handleToggle}
-					/>
-				))}
-			</DragDropProvider>
+			<div className={styles.goal_con}>
+				<DragDropProvider
+					onDragOver={(event: any) => {
+						if (!event.operation.source || !event.operation.target) return;
+						setGoals(prev => move(prev, event));
+					}}
+					onDragEnd={() => {
+						const newOrder = goals.map(g => g.id);
+						updateGoalOrder(newOrder);
+						prevOrder.current = newOrder;
+					}}
+				>
+					{goals.map((goal, index) => (
+						<SortableItem
+							key={goal.id}
+							goal={goal}
+							index={index}
+							onDelete={handleDelete}
+							onToggle={handleToggle}
+						/>
+					))}
+				</DragDropProvider>
+			</div>
 		</div>
 	);
 }

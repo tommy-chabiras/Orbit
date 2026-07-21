@@ -10,6 +10,7 @@ type Props = {
 	goal: Goal;
 	onDelete: (id: number) => void;
 	onToggle: (id: number) => void;
+	handleref: any;
 }
 
 type SortableProps = {
@@ -20,21 +21,24 @@ type SortableProps = {
 }
 
 function SortableItem({ step, index, onDelete, onToggle }: SortableProps) {
-	const { ref } = useSortable({ id: step.id, index });
+	const { ref, handleRef } = useSortable({ id: step.id, index });
 
 	return (
 		<div className={styles.step} ref={ref}>
-			<input
-				type="checkbox"
-				checked={step.isCompleted}
-				onChange={() => onToggle(step.id)}
-				className={styles.checkbox}
-			/>
-			<span className={`${styles.stepTitle} ${step.isCompleted ? styles.completed : ""}`}>
-				{step.title}
-			</span>
+			<div ref={handleRef} className={styles.drag_area}></div>
+			<div className={styles.step_left}>
+				<input
+					type="checkbox"
+					checked={step.isCompleted}
+					onChange={() => onToggle(step.id)}
+					className={styles.step_checkbox}
+				/>
+				<span className={`${styles.step_title} ${step.isCompleted ? styles.completed : ""}`}>
+					{step.title}
+				</span>
+			</div>
 			<button
-				className={styles.deleteButton}
+				className={styles.step_delete}
 				onClick={() => onDelete(step.id)}
 			>
 				✕
@@ -45,7 +49,7 @@ function SortableItem({ step, index, onDelete, onToggle }: SortableProps) {
 
 
 const GoalItem = forwardRef<HTMLDivElement, Props>(
-	({ goal, onDelete, onToggle }, ref) => {
+	({ goal, onDelete, onToggle, handleref }, ref) => {
 		const [expanded, setExpanded] = useState(false);
 		const [steps, setSteps] = useState<GoalStep[]>(goal.steps ?? []);
 		const [newStep, setNewStep] = useState("");
@@ -77,8 +81,9 @@ const GoalItem = forwardRef<HTMLDivElement, Props>(
 
 		return (
 			<div ref={ref} className={styles.item}>
-				<div className={styles.header}>
-					<div className={styles.left}>
+				<div className={styles.header} >
+					<div ref={handleref} className={styles.drag_area}></div>
+					<div className={styles.left} >
 						<input
 							type="checkbox"
 							checked={goal.isCompleted}
@@ -131,7 +136,7 @@ const GoalItem = forwardRef<HTMLDivElement, Props>(
 							))}
 						</DragDropProvider>
 
-						<div className={styles.addStep}>
+						<div className={styles.add_step}>
 							<input
 								type="text"
 								placeholder="Add a step..."

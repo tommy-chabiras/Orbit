@@ -1,0 +1,23 @@
+
+.container {
+	display: flex;
+	flex-direction: column;
+	gap: 25px;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	background: var(--surface-color-2);
+	padding: 1rem;
+	border-radius: var(--border-r);
+}
+
+
+
+.goal_con {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
