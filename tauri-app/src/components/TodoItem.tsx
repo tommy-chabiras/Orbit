@@ -77,7 +77,7 @@ const TodoItem = forwardRef<HTMLDivElement, Props>(
 					/>
 				</div>
 
-				<div>
+				<div className={styles.centre}>
 					{todo.description && (
 						<EditableField
 							value={todo.description}
@@ -93,7 +93,7 @@ const TodoItem = forwardRef<HTMLDivElement, Props>(
 					)}
 				</div>
 
-				<div>
+				<div className={styles.right}>
 					<button
 						className={styles.deleteButton}
 						onClick={() => onDelete(todo.id)}

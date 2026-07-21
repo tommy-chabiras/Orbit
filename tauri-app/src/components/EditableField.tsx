@@ -122,7 +122,7 @@ export default function EditableField<T>({
 					onChange={(e) => {
 						const val = e.target.value as unknown as T
 						setLocalValue(val)
-						onSave(val) // instant save for dropdown
+						onSave(val)
 						setEditing(false)
 					}}
 					autoFocus
