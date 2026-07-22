@@ -15,8 +15,15 @@ type SortableProps = {
 	onDelete: (id: number) => void
 }
 
+type CalendarUpdate = {
+	date: string;
+	totalChange?: number;
+	completedChange?: number;
+	futureDays?: boolean;
+};
+
 type Props = {
-	onComplete?: () => void
+	onCalendarUpdate?: (update: CalendarUpdate) => void;
 }
 
 function SortableItem({ entry, index, onComplete, onUncomplete, onDelete }: SortableProps) {
@@ -35,7 +42,7 @@ function SortableItem({ entry, index, onComplete, onUncomplete, onDelete }: Sort
 
 
 
-export default function Checklist({ onComplete }: Props) {
+export default function Checklist({ onCalendarUpdate }: Props) {
 	const [entries, setEntries] = useState<ChecklistEntry[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [newTitle, setNewTitle] = useState("");
@@ -56,13 +63,20 @@ export default function Checklist({ onComplete }: Props) {
 	}, [])
 
 	const handleComplete = async (id: number) => {
+		const entry = entries.find(e => e.id === id);
+		if (!entry) return;
+
+		const wasComplete = entry.currentCount >= entry.targetCount;
+		const willComplete = entry.currentCount + 1 >= entry.targetCount;
+
+
 		setEntries(prev =>
 			prev.map(entry =>
 				entry.id === id
 					? {
 						...entry,
 						currentCount: entry.currentCount + 1,
-						isComplete: entry.currentCount + 1 >= entry.targetCount
+						isComplete: willComplete
 					}
 					: entry
 			)
@@ -70,34 +84,56 @@ export default function Checklist({ onComplete }: Props) {
 
 		const success = await completeEntry(id);
 
-		if (!success) {
-			setEntries(prev =>
-				prev.map(entry =>
-					entry.id === id
-						? {
-							...entry,
-							currentCount: Math.max(0, entry.currentCount - 1),
-							isComplete: false
-						}
-						: entry
-				)
-			);
+		if (success && !wasComplete && willComplete) {
+			onCalendarUpdate?.({
+				date: new Date().toISOString().split("T")[0],
+				completedChange: 1
+			});
 		}
-		else onComplete?.();
+
 	};
+
+
 	const handleDelete = async (id: number) => {
-		const prev = entries;
+		const entry = entries.find(e => e.id === id);
+		if (!entry) return;
+
+		const wasComplete = entry.currentCount >= entry.targetCount;
+		const isDaily = entry.frequency === FrequencyValue.Daily;
+
 		setEntries(prev => prev.filter(e => e.id !== id));
 
 		const success = await deleteChecklistEntry(id);
 
 		if (!success) {
-			setEntries(prev);
+			setEntries(entries);
+			return;
 		}
-		else onComplete?.();
+
+		if (isDaily) {
+			onCalendarUpdate?.({
+				date: entry.createdAt.split("T")[0],
+				totalChange: -1,
+				futureDays: true
+			});
+
+			if (wasComplete) {
+				onCalendarUpdate?.({
+					date: new Date().toISOString().split("T")[0],
+					completedChange: -1
+				});
+			}
+		}
+
 	}
 
 	const handleUncomplete = async (id: number) => {
+		const entry = entries.find(e => e.id === id);
+		if (!entry) return;
+
+		const wasComplete = entry.currentCount >= entry.targetCount;
+
+
 		setEntries(prev =>
 			prev.map(entry =>
 				entry.id === id
@@ -112,30 +148,33 @@ export default function Checklist({ onComplete }: Props) {
 
 		const success = await uncompleteEntry(id);
 
-		if (!success) {
-			setEntries(prev =>
-				prev.map(entry =>
-					entry.id === id
-						? {
-							...entry,
-							currentCount: entry.currentCount + 1,
-							isComplete: entry.currentCount + 1 >= entry.targetCount
-						}
-						: entry
-				)
-			);
+		if (success && wasComplete) {
+			onCalendarUpdate?.({
+				date: new Date().toISOString().split("T")[0],
+				completedChange: -1
+			});
 		}
-		else onComplete?.();
+
 	};
 
 	const handleCreate = async () => {
 		if (!newTitle.trim()) return;
+
 		const newEntry = await createChecklistEntry({
 			title: newTitle,
 			frequency: FrequencyValue[frequency],
 			targetCount
 		});
+
 		setEntries(prev => [...prev, newEntry]);
+
+		if (newEntry.frequency === FrequencyValue.Daily) {
+			onCalendarUpdate?.({
+				date: new Date().toISOString().split("T")[0],
+				totalChange: 1,
+				futureDays: true
+			});
+		}
 
 
 		setNewTitle("");
@@ -159,7 +198,10 @@ export default function Checklist({ onComplete }: Props) {
 				</button>
 			</div>
 			{adding &&
-				<form className={styles.form}>
+				<form className={styles.form} onSubmit={(e) => {
+					e.preventDefault();
+					handleCreate();
+				}}>
 					<input
 						type="text"
 						placeholder="Add new entry..."
@@ -186,7 +228,7 @@ export default function Checklist({ onComplete }: Props) {
 						className={styles.targetInput}
 					/>
 
-					<button onClick={handleCreate} className={styles.button}>Add</button>
+					<button type="submit" className={styles.button}>Add</button>
 				</form>
 			}
 			<div>

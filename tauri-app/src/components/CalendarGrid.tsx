@@ -14,24 +14,20 @@ const statusColor: Record<CalendarStatus, string> = {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-export default function CalendarGrid() {
-	const [days, setDays] = useState<CalendarDay[]>([])
-	const [loading, setLoading] = useState(true)
+
+type Props = {
+	entries: CalendarDay[];
+};
+
+
+
+export default function CalendarGrid({ entries }: Props) {
 	const [tooltip, setTooltip] = useState<{ day: CalendarDay, x: number, y: number } | null>(null)
 	const year = new Date().getFullYear()
 
-	useEffect(() => {
-		getCalendar(year).then(data => {
-			const fixed = data.map((d: CalendarDay) => ({
-				...d,
-				date: d.date.split('T')[0]
-			}))
-			setDays(fixed)
-			setLoading(false)
-		})
-	}, [])
+	const days = entries;
 
-	if (loading) return <p>Loading...</p>
+
 	const sortedDays = [...days].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
 	const firstDay = new Date(year, 0, 1)
