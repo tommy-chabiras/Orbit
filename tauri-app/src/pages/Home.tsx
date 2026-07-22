@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import CalendarGrid from "../components/CalendarGrid";
 import Checklist from "../components/Checklist";
 import styles from "./Home.module.css";
@@ -76,10 +76,10 @@ export default function Home({ onLogout }: Props) {
 	if (loading) return <p>Loading...</p>;
 
 	return (
-		<div>
-			<h1>Dashboard</h1>
+		<div className={styles.con}>
+		<h1>Dashboard</h1>
 			<button onClick={onLogout}>Logout</button>
-			<div className={styles.lowerContainer}>
+			<div className={styles.module_con}>
 
 				<CalendarGrid entries={calendarDays} />
 				<Checklist onCalendarUpdate={updateCalendarDay} />

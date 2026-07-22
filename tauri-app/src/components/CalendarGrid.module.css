@@ -12,19 +12,17 @@
 	margin: 0;
 }
 
-.block {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+.table {
+	border-collapse: separate;
+	border-spacing: 3px;
 }
+
+
+.monthLabels {}
 
 .monthLabels {
-	display: flex;
-	justify-content: space-between;
-	margin-bottom: 2px;
-}
-
-.monthLabels span {
+	display: block;
+	text-align: left;
 	font-size: 0.65rem;
 	color: #555;
 }
@@ -36,30 +34,15 @@
 	margin-right: 2px;
 }
 
-.dayLabels span {
+.day_label_txt {
+	display: block;
 	font-size: 0.55rem;
 	color: #444;
 	height: 10px;
 	line-height: 10px;
 }
 
-.gridWrapper {
-	display: flex;
-	flex-direction: row;
-	gap: 2px;
-}
 
-.grid {
-	display: flex;
-	flex-direction: row;
-	gap: 2px;
-}
-
-.week {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
 
 .day,
 .dayNull {

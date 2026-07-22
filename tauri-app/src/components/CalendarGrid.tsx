@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react'
-import { getCalendar } from '../lib/api'
+import { useState } from 'react'
 import { CalendarDay, CalendarStatus } from '../types/calendar'
 import styles from './CalendarGrid.module.css'
 
@@ -12,7 +11,7 @@ const statusColor: Record<CalendarStatus, string> = {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 
 type Props = {
@@ -31,15 +30,26 @@ export default function CalendarGrid({ entries }: Props) {
 	const sortedDays = [...days].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
 	const firstDay = new Date(year, 0, 1)
-	const offset = (firstDay.getDay() + 6) % 7
+	const offset = firstDay.getDay();
 	const allWeeks: (CalendarDay | null)[][] = []
 	let week: (CalendarDay | null)[] = Array(offset).fill(null)
 
-	for (const day of sortedDays) {
-		week.push(day)
+
+	const dayRows: (CalendarDay | null)[][] = Array.from({ length: 7 }, () => []);
+
+	for (let i = 0; i < offset; i++) {
+		dayRows[i][0] = null;
+	}
+
+	for (let i = 0; i < sortedDays.length; i++) {
+		const row = i % 7;
+		const col = Math.floor(i / 7);
+		week.push(sortedDays[i]);
+		dayRows[row][col] = sortedDays[i];
+
 		if (week.length === 7) {
-			allWeeks.push(week)
-			week = []
+			allWeeks.push(week);
+			week = [];
 		}
 	}
 
@@ -47,6 +57,27 @@ export default function CalendarGrid({ entries }: Props) {
 		while (week.length < 7) week.push(null)
 		allWeeks.push(week)
 	}
+
+
+
+	
+	console.log(dayRows);
+
+
+	const createDayRows = (weeks: (CalendarDay | null)[][]) => {
+		const rows = Array.from(
+			{ length: 7 },
+			() => [] as (CalendarDay | null)[]
+		);
+
+		weeks.forEach((week, col) => {
+			week.forEach((day, row) => {
+				rows[row][col] = day;
+			});
+		});
+
+		return rows;
+	};
 
 	const getMonth = (dateStr: string) => parseInt(dateStr.split('-')[1]) - 1
 	const getDate = (dateStr: string) => parseInt(dateStr.split('-')[2])
@@ -63,46 +94,112 @@ export default function CalendarGrid({ entries }: Props) {
 		week.map(day => (day && getMonth(day.date) < 6) ? null : day ?? null)
 	)
 
+
+	const firstDayRows = createDayRows(firstWeeks);
+	const secondDayRows = createDayRows(secondWeeks);
+
 	const formatDate = (dateStr: string) => {
 		const [year, month, day] = dateStr.split('T')[0].split('-').map(Number)
 		return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 	}
 
+	const getMonthStartColumns = (
+		weeks: (CalendarDay | null)[][],
+		startMonth: number
+	) => {
+		const labels = [];
 
-	const renderGrid = (weeks: (CalendarDay | null)[][], months: string[]) => (
-		<div className={styles.block}>
-			<div className={styles.monthLabels}>
-				{months.map(m => <span key={m}>{m}</span>)}
-			</div>
-			<div className={styles.gridWrapper}>
-				<div className={styles.dayLabels}>
-					{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{d}</span>)}
-				</div>
-				<div className={styles.grid}>
-					{weeks.map((week, wi) => (
-						<div key={wi} className={styles.week}>
-							{week.map((day, di) => (
-								<div
-									key={di}
-									className={day ? styles.day : styles.dayNull}
-									style={{ background: day ? statusColor[day.status] : "transparent" }}
-									onMouseEnter={e => day && setTooltip({ day, x: e.clientX, y: e.clientY })}
-									onMouseLeave={() => setTooltip(null)}
-								/>
+		for (let month = startMonth; month < startMonth + 6; month++) {
+			const startCol = weeks.findIndex(week =>
+				week.length === 7 &&
+				week.every(day =>
+					day !== null &&
+					new Date(day.date).getMonth() === month
+				)
+			);
+
+			labels.push({
+				name: new Date(2026, month).toLocaleString("default", {
+					month: "short"
+				}),
+				startCol: startCol === -1 ? 0 : startCol
+			});
+		}
+
+		return labels;
+	};
+
+	const getMonthLabels = (
+		weeks: (CalendarDay | null)[][],
+		startMonth: number
+	) => {
+		const months = getMonthStartColumns(weeks, startMonth);
+
+		return months.map((month, i) => ({
+			name: month.name,
+			colSpan:
+				i === months.length - 1
+					? weeks.length - month.startCol
+					: months[i + 1].startCol - month.startCol
+		}));
+	};
+
+
+
+	const renderGrid = (
+		weeks: (CalendarDay | null)[][],
+		rows: (CalendarDay | null)[][],
+		startMonth: number
+	) => {
+		const monthLabels = getMonthLabels(weeks, startMonth);
+
+		return (
+			<table className={styles.table}>
+				<thead>
+					<tr>
+						<td></td>
+						{monthLabels.map(month => (
+							<td key={month.name} colSpan={month.colSpan}>
+								<span className={styles.monthLabels}>
+									{month.name}
+								</span>
+							</td>
+						))}
+					</tr>
+				</thead>
+
+				<tbody>
+					{rows.map((row, i) => (
+						<tr key={i}>
+							<td>
+								<span className={styles.day_label_txt}>
+									{DAYS[i]}
+								</span>
+							</td>
+
+							{row.map((day, j) => (
+								<td key={j}>
+									<div
+										className={day ? styles.day : styles.dayNull}
+										style={{ background: day ? statusColor[day.status] : "transparent" }}
+										onMouseEnter={e => day && setTooltip({ day, x: e.clientX, y: e.clientY })}
+										onMouseLeave={() => setTooltip(null)}
+									/>
+								</td>
 							))}
-						</div>
+						</tr>
 					))}
-				</div>
-			</div>
-		</div>
-	)
+				</tbody>
+			</table>
+		);
+	};
 
 	return (
 		<div className={styles.container}>
 			<h3 className={styles.title}>{year}</h3>
 
-			{renderGrid(firstWeeks, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])}
-			{renderGrid(secondWeeks, ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])}
+			{renderGrid(firstWeeks, firstDayRows, 0)}
+			{renderGrid(secondWeeks, secondDayRows, 6)}
 
 			<div className={styles.legend}>
 				<span>Less</span>

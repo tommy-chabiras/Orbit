@@ -1,3 +1,14 @@
-.lowerContainer {
-	display: flex;	
+.con {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+
+}
+
+
+.module_con {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	
 }
