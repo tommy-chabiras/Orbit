@@ -137,7 +137,6 @@ export default function CalendarGrid({ entries }: Props) {
 		startMonth: number
 	) => {
 		const months = getMonthStartColumns(weeks, startMonth);
-		console.log(months);
 		return months.map((month, i) => ({
 			name: month.name,
 			colSpan:

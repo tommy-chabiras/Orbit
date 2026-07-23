@@ -77,20 +77,17 @@ namespace backend.Services
 			var maxEnd = periods.Max(p => p.Value.endUtc);
 
 			var completions = await _context.ChecklistCompletions
-				.Where(c => c.UserId == userId &&
-							c.CompletedAt >= minStart &&
-							c.CompletedAt < maxEnd)
+				.Where(c => c.UserId == userId)
 				.ToListAsync();
-
-			var grouped = completions
-				.GroupBy(c => c.ChecklistEntryId)
-				.ToDictionary(g => g.Key, g => g.Count());
 
 			return entries.Select(entry =>
 			{
 				var (start, end) = periods[entry.Id];
 
-				var count = grouped.TryGetValue(entry.Id, out var c) ? c : 0;
+				var count = completions.Count(c =>
+					c.ChecklistEntryId == entry.Id &&
+					c.CompletedAt >= start &&
+					c.CompletedAt < end);
 
 				return ToDto(entry, count);
 			}).ToList();
