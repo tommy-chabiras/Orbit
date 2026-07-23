@@ -2,7 +2,11 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { login } from "../lib/api"
 
-export default function Login() {
+type LoginProps = {
+	setLoggedIn: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+export default function Login({ setLoggedIn }: LoginProps) {
 	const navigate = useNavigate()
 	const [username, setUsername] = useState("")
 	const [password, setPassword] = useState("")
@@ -21,11 +25,13 @@ export default function Login() {
 				} else {
 					sessionStorage.setItem("token", data.token)
 				}
-				navigate("/")
+				setLoggedIn(true);
+				navigate("/");
 			} else {
 				setError("Invalid username or password")
 			}
-		} catch {
+		} catch (err) {
+			console.error(err);
 			setError("Something went wrong")
 		} finally {
 			setLoading(false)

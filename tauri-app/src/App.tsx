@@ -9,6 +9,7 @@ import Goals from './pages/Goals'
 import Nav from './components/Nav'
 import ExerciseDetails from './pages/ExerciseDetails'
 import './App.css'
+import { useState } from 'react'
 
 const isLoggedIn = () =>
 	!!(localStorage.getItem('token') ?? sessionStorage.getItem('token'))
@@ -16,22 +17,27 @@ const isLoggedIn = () =>
 const authRoutes = ['/login', '/register']
 
 export default function App() {
-	const navigate = useNavigate()
-	const location = useLocation()
-	const showNav = isLoggedIn() && !authRoutes.includes(location.pathname)
+	const navigate = useNavigate();
+	const location = useLocation();
+
+	const [loggedIn, setLoggedIn] = useState(isLoggedIn());
+
+	const showNav = loggedIn && !authRoutes.includes(location.pathname);
 
 	const handleLogout = () => {
-		localStorage.removeItem('token')
-		sessionStorage.removeItem('token')
-		navigate('/login')
+		localStorage.removeItem('token');
+		sessionStorage.removeItem('token');
+		setLoggedIn(false);
+		navigate('/login');
 	}
+
 
 	return (
 		<div className="app">
-			<Nav onLogout={handleLogout} />
+			{showNav && <Nav onLogout={handleLogout} />}
 			<main className={`main ${showNav ? 'with-nav' : ''}`}>
 				<Routes>
-					<Route path="/login" element={<Login />} />
+					<Route path="/login" element={<Login setLoggedIn={setLoggedIn} />} />
 					<Route path="/register" element={<Register />} />
 					<Route path="/" element={isLoggedIn() ? <Home /> : <Navigate to="/login" />} />
 					<Route path="/todos" element={isLoggedIn() ? <Todos /> : <Navigate to="/login" />} />
