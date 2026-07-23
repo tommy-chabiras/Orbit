@@ -80,7 +80,7 @@ const GoalItem = forwardRef<HTMLDivElement, Props>(
 		};
 
 		return (
-			<div ref={ref} className={styles.item}>
+			<div ref={ref} className={`${styles.item} card`}>
 				<div className={styles.header} >
 					<div ref={handleref} className={styles.drag_area}></div>
 					<div className={styles.left} >

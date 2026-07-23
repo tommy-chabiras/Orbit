@@ -26,7 +26,7 @@ namespace backend.Services
 				TargetCount = entry.TargetCount,
 				CurrentCount = currentCount,
 				IsComplete = currentCount >= entry.TargetCount,
-				CreatedAt = entry.CreatedAt
+				CreatedAt = _timeService.ToLocal(entry.CreatedAt)
 			};
 		}
 
@@ -41,7 +41,7 @@ namespace backend.Services
 				TargetCount = entry.TargetCount,
 				CurrentCount = currentCount,
 				IsComplete = isComplete,
-				CreatedAt = entry.CreatedAt
+				CreatedAt = _timeService.ToLocal(entry.CreatedAt)
 			};
 		}
 
@@ -268,25 +268,34 @@ namespace backend.Services
 		public async Task<List<CalendarDayDto>> GetCalendar(int year)
 		{
 			var userId = _currentUser.UserId;
-			var startOfYear = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-			var endOfYear = startOfYear.AddYears(1);
+			var tzId = _currentUser.TimeZoneId;
+			var tz = TimeZoneInfo.FindSystemTimeZoneById(tzId);
+
+			var startLocal = new DateTime(year, 1, 1);
+			var endLocal = startLocal.AddYears(1);
+
+			var startOfYearUtc = TimeZoneInfo.ConvertTimeToUtc(startLocal, tz);
+			var endOfYearUtc = TimeZoneInfo.ConvertTimeToUtc(endLocal, tz);
 
 			var dailyEntries = await _context.ChecklistEntries
 				.Where(e => e.UserId == userId && e.Frequency == Frequency.Daily)
 				.ToListAsync();
 
 			var completions = await _context.ChecklistCompletions
-				.Where(c => c.UserId == userId && c.CompletedAt >= startOfYear && c.CompletedAt < endOfYear)
+				.Where(c => c.UserId == userId &&
+					c.CompletedAt >= startOfYearUtc &&
+					c.CompletedAt < endOfYearUtc)
 				.ToListAsync();
 
 
 			var completionLookup = completions
-				.GroupBy(c => new { c.ChecklistEntryId, Date = c.CompletedAt.Date })
+				.GroupBy(c => new { c.ChecklistEntryId, Date = _timeService.ToLocal(c.CompletedAt).Date })
 				.ToDictionary(g => g.Key, g => g.Count());
+
 
 			var days = new List<CalendarDayDto>();
 
-			for (var date = startOfYear; date < endOfYear; date = date.AddDays(1))
+			for (var date = startLocal; date < endLocal; date = date.AddDays(1))
 			{
 				var itemsOnDate = dailyEntries
 					.Where(e => e.CreatedAt.Date <= date.Date)

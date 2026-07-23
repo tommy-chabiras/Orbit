@@ -38,7 +38,6 @@ export default function Home({ onLogout }: Props) {
 	}, []);
 
 
-	console.log(calendarDays);
 	const updateCalendarDay = (update: CalendarUpdate) => {
 		setCalendarDays(prev =>
 			prev.map(day => {

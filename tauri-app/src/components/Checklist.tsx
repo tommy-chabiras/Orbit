@@ -6,6 +6,7 @@ import ChecklistItem from "./ChecklistItem"
 import { useSortable } from "@dnd-kit/react/sortable"
 import { DragDropProvider } from "@dnd-kit/react"
 import { move } from '@dnd-kit/helpers'
+import { getLocalDateString } from "../lib/date"
 
 type SortableProps = {
 	entry: ChecklistEntry
@@ -86,7 +87,7 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 
 		if (success && !wasComplete && willComplete) {
 			onCalendarUpdate?.({
-				date: new Date().toISOString().split("T")[0],
+				date: getLocalDateString(),
 				completedChange: 1
 			});
 		}
@@ -119,7 +120,7 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 
 			if (wasComplete) {
 				onCalendarUpdate?.({
-					date: new Date().toISOString().split("T")[0],
+					date: getLocalDateString(),
 					completedChange: -1
 				});
 			}
@@ -150,7 +151,7 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 
 		if (success && wasComplete) {
 			onCalendarUpdate?.({
-				date: new Date().toISOString().split("T")[0],
+				date: getLocalDateString(),
 				completedChange: -1
 			});
 		}
@@ -170,7 +171,7 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 
 		if (newEntry.frequency === FrequencyValue.Daily) {
 			onCalendarUpdate?.({
-				date: new Date().toISOString().split("T")[0],
+				date: getLocalDateString(),
 				totalChange: 1,
 				futureDays: true
 			});

@@ -11,7 +11,7 @@ type Props = {
 
 const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, onUncomplete, onDelete }, ref) => {
 	return (
-		<div ref={ref} className={`${styles.item} ${entry.isComplete ? styles.completed : ''}`}>
+		<div ref={ref} className={`${styles.item} card`}>
 			<div className={styles.left}>
 				{entry.targetCount === 1 ? (
 					<input
@@ -31,7 +31,7 @@ const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, on
 						)}
 					</>
 				)}
-				<p className={styles.title}>{entry.title}</p>
+				<p className={`${styles.title}  ${entry.isComplete ? "completed" : ''}`}>{entry.title}</p>
 				<p className={styles.frequency}>{FrequencyLabel[entry.frequency]}</p>
 			</div>
 			<button

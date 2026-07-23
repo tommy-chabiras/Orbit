@@ -36,6 +36,7 @@ export const getChecklistEntry = async (id: number) => {
 }
 
 export const createChecklistEntry = async (body: any) => {
+
 	const res = await api.post("/checklist", body)
 	return res.data
 }
@@ -73,6 +74,7 @@ export const updateChecklistOrder = async (orderedIds: number[]) => {
 
 export const getCalendar = async (year: number) => {
 	const res = await api.get(`/checklist/calendar?year=${year}`)
+	console.log(res.data);
 	return res.data
 }
 

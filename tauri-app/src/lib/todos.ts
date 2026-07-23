@@ -19,7 +19,6 @@ export const createTodo = async (body: any) => {
 }
 
 export const updateTodo = async (id: number, body: any) => {
-	console.log(body);
 	const res = await api.put(`/todos/${id}`, body)
 	return res.status >= 200 && res.status < 300;
 }

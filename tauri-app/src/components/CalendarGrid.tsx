@@ -60,9 +60,6 @@ export default function CalendarGrid({ entries }: Props) {
 
 
 
-	
-	console.log(dayRows);
-
 
 	const createDayRows = (weeks: (CalendarDay | null)[][]) => {
 		const rows = Array.from(
@@ -103,6 +100,11 @@ export default function CalendarGrid({ entries }: Props) {
 		return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 	}
 
+	const getMonthFromDateString = (date: string) => {
+		const [year, month] = date.split("-").map(Number);
+		return month - 1;
+	};
+
 	const getMonthStartColumns = (
 		weeks: (CalendarDay | null)[][],
 		startMonth: number
@@ -110,11 +112,12 @@ export default function CalendarGrid({ entries }: Props) {
 		const labels = [];
 
 		for (let month = startMonth; month < startMonth + 6; month++) {
+
 			const startCol = weeks.findIndex(week =>
 				week.length === 7 &&
 				week.every(day =>
-					day !== null &&
-					new Date(day.date).getMonth() === month
+					day === null ||
+					getMonthFromDateString(day.date) === month
 				)
 			);
 
@@ -134,7 +137,7 @@ export default function CalendarGrid({ entries }: Props) {
 		startMonth: number
 	) => {
 		const months = getMonthStartColumns(weeks, startMonth);
-
+		console.log(months);
 		return months.map((month, i) => ({
 			name: month.name,
 			colSpan:

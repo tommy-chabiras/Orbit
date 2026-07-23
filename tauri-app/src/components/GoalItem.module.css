@@ -1,14 +1,8 @@
 .item {
-	background-color: var(--surface-color-2);
 	display: flex;
 	flex-direction: column;
-	border: black solid 2px;
 }
 
-.item,
-.steps {
-	border-radius: var(--border-r);
-}
 
 
 .header {
@@ -60,6 +54,7 @@
 
 .steps {
 	background-color: var(--surface-color-2);
+	border-radius: var(--border-r);
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
@@ -70,12 +65,12 @@
 
 .step {
 	background-color: var(--bg-color);
+	border: black solid 1px;
+	border-radius: var(--border-r);
 	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	border: black solid 1px;
-	border-radius: var(--border-r);
 	padding: 5px 20px;
 }
 

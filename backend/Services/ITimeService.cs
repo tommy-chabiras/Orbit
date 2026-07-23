@@ -10,5 +10,6 @@ namespace backend.Services
 
 		(DateTime startUtc, DateTime endUtc) GetPeriod(Frequency frequency);
 		DateTime ToUtc(DateTime value);
+		DateTime ToLocal(DateTime utc);
 	}
 }
