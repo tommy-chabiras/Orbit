@@ -1,25 +1,40 @@
 .item {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	padding: 0.75rem 1rem;
-	border-radius: 8px;
-	background: var(--surface-color-2);
 	margin-bottom: 0.5rem;
+	width: clamp(100px, 50vw, 700px);
+	gap: 0.75rem;
+}
+
+.left,
+.right {
+	flex: 1;
+	gap: 0.75rem;
+}
+
+.centre {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .left {
 	display: flex;
-	flex-direction: row;
 	align-items: center;
-	gap: 0.75rem;
+}
+
+.right {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
 }
 
 .title {
-	margin: 0;
 	font-size: 1rem;
 	font-weight: 500;
-	color: #fff;
+	white-space: nowrap;
 }
 
 .frequency {
@@ -28,11 +43,7 @@
 	color: #888;
 }
 
-.right {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-}
+
 
 .count {
 	margin: 0;
@@ -60,4 +71,3 @@
 	cursor: pointer;
 	accent-color: #6c63ff;
 }
-

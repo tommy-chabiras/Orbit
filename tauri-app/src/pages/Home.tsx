@@ -6,9 +6,6 @@ import styles from "./Home.module.css";
 import { CalendarDay, CalendarStatus } from "../types/calendar";
 import { getCalendar } from "../lib/api";
 
-type Props = {
-	onLogout: () => void;
-}
 
 type CalendarUpdate = {
 	date: string;
@@ -17,7 +14,7 @@ type CalendarUpdate = {
 	futureDays?: boolean;
 };
 
-export default function Home({ onLogout }: Props) {
+export default function Home() {
 
 	const [calendarDays, setCalendarDays] = useState<CalendarDay[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -77,7 +74,6 @@ export default function Home({ onLogout }: Props) {
 	return (
 		<div className={styles.con}>
 		<h1>Dashboard</h1>
-			<button onClick={onLogout}>Logout</button>
 			<div className={styles.module_con}>
 
 				<CalendarGrid entries={calendarDays} />

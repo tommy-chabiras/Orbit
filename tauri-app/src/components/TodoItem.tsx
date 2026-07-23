@@ -27,7 +27,7 @@ const TodoItem = forwardRef<HTMLDivElement, Props>(
 
 
 		return (
-			<div ref={ref} className={styles.item}>
+			<div ref={ref} className={`${styles.item} card`}>
 				<div className={styles.left}>
 
 					<EditableField

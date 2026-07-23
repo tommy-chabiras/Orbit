@@ -31,15 +31,19 @@ const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, on
 						)}
 					</>
 				)}
-				<p className={`${styles.title}  ${entry.isComplete ? "completed" : ''}`}>{entry.title}</p>
-				<p className={styles.frequency}>{FrequencyLabel[entry.frequency]}</p>
 			</div>
-			<button
-				className={styles.deleteButton}
-				onClick={() => onDelete(entry.id)}
-			>
-				Delete
-			</button>
+				<div className={styles.centre}>
+					<p className={`${styles.title}  ${entry.isComplete ? "completed" : ''}`}>{entry.title}</p>
+				</div>
+			<div className={styles.right}>
+				<p className={styles.frequency}>{FrequencyLabel[entry.frequency]}</p>
+				<button
+					className={styles.deleteButton}
+					onClick={() => onDelete(entry.id)}
+				>
+					Delete
+				</button>
+			</div>
 		</div>
 	)
 })

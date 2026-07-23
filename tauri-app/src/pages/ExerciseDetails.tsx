@@ -146,7 +146,7 @@ export default function ExerciseDetails() {
 					<h2>Previous Sessions</h2>
 					<div className={styles.session_container} >
 						{oldSessions?.map(session => (
-							<div className={styles.session_card}>
+							<div className={`${styles.session_card}`}>
 								<h3>{session.date}</h3>
 								<div className={styles.card_set}>
 									{session.sets.map(set => (

@@ -23,7 +23,7 @@
 .monthLabels {
 	display: block;
 	text-align: left;
-	font-size: 0.65rem;
+	font-size: clamp(0.65rem, 1vw, 0.9rem);
 	color: #555;
 }
 
@@ -36,7 +36,7 @@
 
 .day_label_txt {
 	display: block;
-	font-size: 0.55rem;
+	font-size: clamp(0.65rem, 1vw, 0.9rem);
 	color: #444;
 	height: 10px;
 	line-height: 10px;
@@ -46,8 +46,8 @@
 
 .day,
 .dayNull {
-	width: 10px;
-	height: 10px;
+	width: clamp(10px, 1.2vw, 30px);
+	height: clamp(10px, 1.2vw, 30px);
 	border-radius: 2px;
 }
 
@@ -69,13 +69,13 @@
 }
 
 .legend span {
-	font-size: 0.7rem;
+	font-size: clamp(0.65rem, 1vw, 0.9rem);
 	color: #555;
 }
 
 .legendBox {
-	width: 10px;
-	height: 10px;
+	width: clamp(10px, 1.2vw, 30px);
+	height: clamp(10px, 1.2vw, 30px);
 	border-radius: 2px;
 }
 

@@ -28,12 +28,12 @@ export default function App() {
 
 	return (
 		<div className="app">
-			{showNav && <Nav />}
+			<Nav onLogout={handleLogout} />
 			<main className={`main ${showNav ? 'with-nav' : ''}`}>
 				<Routes>
 					<Route path="/login" element={<Login />} />
 					<Route path="/register" element={<Register />} />
-					<Route path="/" element={isLoggedIn() ? <Home onLogout={handleLogout} /> : <Navigate to="/login" />} />
+					<Route path="/" element={isLoggedIn() ? <Home /> : <Navigate to="/login" />} />
 					<Route path="/todos" element={isLoggedIn() ? <Todos /> : <Navigate to="/login" />} />
 					<Route path="/calendar" element={isLoggedIn() ? <Calendar /> : <Navigate to="/login" />} />
 					<Route path="/exercise" element={isLoggedIn() ? <Exercises /> : <Navigate to="/login" />} />

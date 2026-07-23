@@ -54,7 +54,8 @@
 
 .steps {
 	background-color: var(--surface-color-2);
-	border-radius: var(--border-r);
+	border-bottom-left-radius: var(--border-r);
+	border-bottom-right-radius: var(--border-r);
 	display: flex;
 	flex-direction: column;
 	gap: 10px;

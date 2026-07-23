@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import styles from './Nav.module.css'
 
@@ -10,20 +9,19 @@ const navItems = [
 	{ label: 'Life Goals', path: '/goals' },
 ]
 
-export default function Nav() {
+type Props = {
+	onLogout: () => void;
+}
+
+
+export default function Nav({ onLogout }: Props) {
 	const navigate = useNavigate()
 	const location = useLocation()
-	const [visible, setVisible] = useState(false)
 
 	return (
 		<>
-			<div
-				className={styles.trigger}
-				onMouseEnter={() => setVisible(true)}
-			/>
 			<nav
-				className={`${styles.nav} ${visible ? styles.navVisible : ''}`}
-				onMouseLeave={() => setVisible(false)}
+				className={`${styles.nav} ${styles.navVisible}`}
 			>
 				{navItems.map(item => (
 					<button
@@ -34,6 +32,7 @@ export default function Nav() {
 						{item.label}
 					</button>
 				))}
+				<button onClick={onLogout} className={styles.logout_btn}>Logout</button>
 			</nav>
 		</>
 	)

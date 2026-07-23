@@ -83,7 +83,7 @@ body,
 
 .app {
 	display: flex;
-	flex-direction: column;
+
 }
 
 
@@ -175,19 +175,6 @@ textarea,
 	outline: none;
 }
 
-.editable_input {
-	border-radius: var(--border-r);
-	border: 1px solid #333;
-	padding: 0.8em 1em;
-	font-size: 0.9rem;
-	font-weight: 500;
-	font-family: inherit;
-
-	color: var(--text-color);
-
-
-}
-
 
 button,
 input[type="checkbox"] {
@@ -200,11 +187,22 @@ button:hover {
 
 button:active {
 	border-color: var(--primary-color);
-	background-color: #e8e8e8;
+	/* background-color: #e8e8e8; */
 }
 
 
+.editable_input {
+	border-radius: var(--border-r);
+	border: 1px solid #333;
+	padding: 0.8em 1em;
+	font-size: 0.9rem;
+	font-weight: 500;
+	font-family: inherit;
 
+	color: var(--text-color);
+
+
+}
 
 .contextMenu {
 
