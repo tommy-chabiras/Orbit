@@ -38,7 +38,7 @@ function SortableItem({ step, index, onDelete, onToggle }: SortableProps) {
 				</span>
 			</div>
 			<button
-				className={styles.step_delete}
+				className={`${styles.step_delete} delete_btn`}
 				onClick={() => onDelete(step.id)}
 			>
 				✕
@@ -103,7 +103,7 @@ const GoalItem = forwardRef<HTMLDivElement, Props>(
 							{expanded ? "▲" : "▼"}
 						</button>
 						<button
-							className={styles.deleteButton}
+							className={`${styles.deleteButton} delete_btn`}
 							onClick={() => onDelete(goal.id)}
 						>
 							Delete
