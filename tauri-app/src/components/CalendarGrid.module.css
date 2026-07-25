@@ -46,8 +46,8 @@
 
 .day,
 .dayNull {
-	width: clamp(10px, 1.2vw, 30px);
-	height: clamp(10px, 1.2vw, 30px);
+	width: clamp(10px, 1vw, 30px);
+	height: clamp(10px, 1vw, 30px);
 	border-radius: 2px;
 }
 

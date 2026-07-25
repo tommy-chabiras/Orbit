@@ -208,7 +208,7 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 						placeholder="Add new entry..."
 						value={newTitle}
 						onChange={e => setNewTitle(e.target.value)}
-						className={styles.titleInput}
+						className={styles.title_input}
 					/>
 
 					<select
@@ -226,13 +226,13 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 						min={1}
 						value={targetCount}
 						onChange={e => setTargetCount(Number(e.target.value))}
-						className={styles.targetInput}
+						className={styles.target_input}
 					/>
 
 					<button type="submit" className={styles.button}>Add</button>
 				</form>
 			}
-			<div>
+			<div className={styles.item_con}>
 
 				<DragDropProvider
 					onDragOver={(event: any) => {

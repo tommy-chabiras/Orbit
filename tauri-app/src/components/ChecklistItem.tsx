@@ -23,12 +23,14 @@ const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, on
 				) : (
 					<>
 						<p className={styles.count}>{entry.currentCount}/{entry.targetCount}</p>
-						{!entry.isComplete && (
-							<button className={styles.button} onClick={() => onComplete(entry.id)}>+1</button>
-						)}
-						{entry.currentCount > 0 && (
-							<button className={styles.button} onClick={() => onUncomplete(entry.id)}>Undo</button>
-						)}
+						<div className={styles.btn_con}>
+							{!entry.isComplete && (
+								<button className={styles.button} onClick={() => onComplete(entry.id)}>+1</button>
+							)}
+							{entry.currentCount > 0 && (
+								<button className={styles.button} onClick={() => onUncomplete(entry.id)}>-1</button>
+							)}
+						</div>
 					</>
 				)}
 			</div>
@@ -38,7 +40,7 @@ const ChecklistItem = forwardRef<HTMLDivElement, Props>(({ entry, onComplete, on
 			<div className={styles.right}>
 				<p className={styles.frequency}>{FrequencyLabel[entry.frequency]}</p>
 				<button
-					className={styles.deleteButton}
+					className="delete_btn"
 					onClick={() => onDelete(entry.id)}
 				>
 					Delete

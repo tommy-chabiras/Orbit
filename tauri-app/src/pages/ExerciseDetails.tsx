@@ -26,7 +26,7 @@ export default function ExerciseDetails() {
 
 			if (exerciseData) {
 				const sessions: WorkoutSession[] = exerciseData.sessions;
-				const todaySession: WorkoutSession = sessionData; 
+				const todaySession: WorkoutSession = sessionData;
 				if (sessions.length > 0) {
 
 					const isToday = (date: string) => {
@@ -136,18 +136,24 @@ export default function ExerciseDetails() {
 										onBlur={() => handleSetBlur(s)}
 									/>
 								</div>
-								<button onClick={() => handleSetDelete(s)}>Delete</button>
+								<button onClick={() => handleSetDelete(s)} className="delete_btn">Delete</button>
 							</div>
 						))}
 					</div>
 					<button className={styles.set_btn} onClick={handleAddSet}>Add Set</button>
 				</div>
-				<div>
+				<div className={styles.bottom_section}>
 					<h2>Previous Sessions</h2>
 					<div className={styles.session_container} >
 						{oldSessions?.map(session => (
 							<div className={`${styles.session_card}`}>
-								<h3>{session.date}</h3>
+								<h3>
+									{new Date(session.date).toLocaleDateString("en-CA", {
+										month: "long",
+										day: "numeric",
+										year: "numeric",
+									})}
+								</h3>
 								<div className={styles.card_set}>
 									{session.sets.map(set => (
 										<div className={styles.set_con}>

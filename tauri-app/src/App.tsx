@@ -36,19 +36,22 @@ export default function App() {
 		<div className="app">
 			{showNav && <Nav onLogout={handleLogout} />}
 			<main className={`main ${showNav ? 'with-nav' : ''}`}>
-				<Routes>
-					<Route path="/login" element={<Login setLoggedIn={setLoggedIn} />} />
-					<Route path="/register" element={<Register />} />
-					<Route path="/" element={isLoggedIn() ? <Home /> : <Navigate to="/login" />} />
-					<Route path="/todos" element={isLoggedIn() ? <Todos /> : <Navigate to="/login" />} />
-					<Route path="/calendar" element={isLoggedIn() ? <Calendar /> : <Navigate to="/login" />} />
-					<Route path="/exercise" element={isLoggedIn() ? <Exercises /> : <Navigate to="/login" />} />
-					<Route path="/goals" element={isLoggedIn() ? <Goals /> : <Navigate to="/login" />} />
-					<Route
-						path="/exercise/:id"
-						element={isLoggedIn() ? <ExerciseDetails /> : <Navigate to="/login" />}
-					/>
-				</Routes>
+				<div className="content_container">
+
+					<Routes>
+						<Route path="/login" element={<Login setLoggedIn={setLoggedIn} />} />
+						<Route path="/register" element={<Register />} />
+						<Route path="/" element={isLoggedIn() ? <Home /> : <Navigate to="/login" />} />
+						<Route path="/todos" element={isLoggedIn() ? <Todos /> : <Navigate to="/login" />} />
+						<Route path="/calendar" element={isLoggedIn() ? <Calendar /> : <Navigate to="/login" />} />
+						<Route path="/exercise" element={isLoggedIn() ? <Exercises /> : <Navigate to="/login" />} />
+						<Route path="/goals" element={isLoggedIn() ? <Goals /> : <Navigate to="/login" />} />
+						<Route
+							path="/exercise/:id"
+							element={isLoggedIn() ? <ExerciseDetails /> : <Navigate to="/login" />}
+						/>
+					</Routes>
+				</div>
 			</main>
 		</div>
 	)

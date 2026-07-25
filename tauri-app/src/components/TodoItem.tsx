@@ -95,7 +95,7 @@ const TodoItem = forwardRef<HTMLDivElement, Props>(
 
 				<div className={styles.right}>
 					<button
-						className={styles.deleteButton}
+						className="delete_btn"
 						onClick={() => onDelete(todo.id)}
 					>
 						Delete

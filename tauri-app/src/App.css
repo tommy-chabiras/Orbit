@@ -12,10 +12,13 @@
 
 
 	--primary-color: #6c63ff;
+	--primary-color-2: #be0c0c;
+
 	--primary-hover: #5a52d5;
 
 	--border-r: 8px;
 
+	--border: black solid 2px;
 
 
 	font-family: var(--font-family);
@@ -66,14 +69,6 @@ html {
 }
 
 
-
-html,
-body,
-#root,
-.app {
-	height: 100%;
-}
-
 * {
 	box-sizing: border-box;
 	margin: 0;
@@ -81,19 +76,31 @@ body,
 }
 
 
-.app {
-	display: flex;
-
+html,
+body,
+#root {
+	height: 100%;
+	margin: 0;
 }
 
+.app {
+	height: 100vh;
+	display: flex;
+	overflow: hidden;
+}
 
 .main {
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	text-align: center;
 	flex: 1;
+	overflow-y: auto;
+	scrollbar-gutter: stable both-edges;
+}
+
+.content_container {
+	flex: 1;
+	min-height: 0;
 	padding: 1.5rem;
+
+	height: 100%;
 }
 
 .container {
@@ -136,10 +143,11 @@ h1 {
 input,
 button,
 textarea,
+
 .input {
 	border-radius: var(--border-r);
 	border: 1px solid transparent;
-	padding: 0.6em 1.2em;
+	padding: 0.6em 0.9em;
 	font-size: inherit;
 	font-weight: 500;
 	font-family: inherit;
@@ -158,6 +166,7 @@ textarea {
 
 input,
 textarea,
+select,
 .input {
 	border-radius: var(--border-r);
 	border: 1px solid #333;
@@ -179,6 +188,8 @@ textarea,
 button,
 input[type="checkbox"] {
 	cursor: pointer;
+	border: var(--border);
+	font-weight: 700;
 }
 
 button:hover {
@@ -240,11 +251,16 @@ button:active {
 
 .card {
 	background-color: var(--surface-color-3);
-	border: black solid 2px;
+	border: var(--border);
 	border-radius: var(--border-r);
 }
 
 .completed {
 	text-decoration: line-through;
 	color: #7c7c7c;
+}
+
+.delete_btn {
+	border: var(--border);
+	background-color: var(--primary-color-2);
 }

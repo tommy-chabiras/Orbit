@@ -1,5 +1,23 @@
 .container {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
 	padding: 1rem;
+	flex: 1;
+	min-width: 0;
+}
+
+
+@media (max-width: 1200px) {
+
+
+}
+
+.item_con {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
 }
 
 .title {
@@ -12,6 +30,8 @@
 	justify-content: space-between;
 	align-items: center;
 }
+
+
 
 .btn {
 	display: flex;
@@ -29,21 +49,25 @@
 	border-bottom: 1px solid #eee;
 }
 
-.targetInput, .titleInput {
-	padding: 0.5rem;
-	border: 1px solid #ccc;
-	border-radius: 4px;
+.form {
+	display: flex;
+	gap: 15px;
+	width: 100%;
 }
 
-.titleInput {
-	width: 250px;	
+.title_input {
+	flex: 1;
+	min-width: 0;
 }
 
-.targetInput {
-	width: 35px;	
+.select {
+	width: 120px;
+}
+
+.target_input {
+	width: 70px;
 }
 
 .button {
-	padding: 0.5rem 0.1rem;
-	cursor: pointer;
+	width: auto;
 }
