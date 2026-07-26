@@ -20,7 +20,7 @@ export type WorkoutSession = {
 }
 
 export type WorkoutSet = {
-	id?: number
+	id: number
 	setNumber : number
 	reps: number
 	weight: number

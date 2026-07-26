@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { addSet, deleteSet, getExerciseDetails, getTodaySession, updateSet } from "../lib/exercises";
 import { Exercise, ExerciseDetail, WorkoutSession, WorkoutSet } from "../types/exercise";
@@ -11,6 +11,9 @@ export default function ExerciseDetails() {
 	const [sets, setSets] = useState<WorkoutSet[]>([]);
 	const [setNum, setSetNum] = useState<number>(0);
 	const [oldSessions, setOldSessions] = useState<WorkoutSession[]>();
+	const tempId = useRef(-1);
+
+
 
 	useEffect(() => {
 		if (!id) return;
@@ -44,6 +47,8 @@ export default function ExerciseDetails() {
 
 					setOldSessions(oldSessions);
 
+					console.log(oldSessions);
+
 					if (todaySession && todaySession.sets?.length > 0) {
 						const mappedSets = todaySession.sets.map((s: WorkoutSet) => ({
 							id: s.id,
@@ -73,6 +78,7 @@ export default function ExerciseDetails() {
 		const nextSetNum = setNum + 1;
 
 		const set: WorkoutSet = {
+			id: tempId.current--,
 			setNumber: nextSetNum,
 			reps: 0,
 			weight: 0,
@@ -82,11 +88,18 @@ export default function ExerciseDetails() {
 		setSets(prev => [...prev, set]);
 
 		const created = await addSet(Number(id), todaySession!.id, set);
-		setSets(prev => prev.map((s) => s.setNumber === set.setNumber ? { ...s, id: created.id } : s));
+
+		setSets(prev =>
+			prev.map(s =>
+				s.id === set.id
+					? { ...s, id: created.id }
+					: s
+			)
+		);
 	}
 
 	const handleSetUpdate = async (field: "reps" | "weight", val: number, set: WorkoutSet) => {
-		setSets(prev => prev.map((s) => s.setNumber === set.setNumber ? { ...set, [field]: val } : s));
+		setSets(prev => prev.map((s) => s.id === set.id ? { ...set, [field]: val } : s));
 	}
 
 	const handleSetBlur = async (set: WorkoutSet) => {
@@ -98,6 +111,8 @@ export default function ExerciseDetails() {
 
 	const handleSetDelete = async (set: WorkoutSet) => {
 		if (!todaySession || set.id === undefined) return;
+
+		setSetNum(setNum - 1);
 
 		setSets(prev => prev.filter(s => s.id !== set.id));
 
@@ -118,7 +133,7 @@ export default function ExerciseDetails() {
 						{sets.map(s => (
 
 
-							<div className={styles.set_row} key={s.setNumber}>
+							<div className={styles.set_row} key={s.id}>
 								<div className={styles.input_con}>
 									<label>Weight</label>
 									<input className={`${styles.input} input`}
@@ -146,7 +161,7 @@ export default function ExerciseDetails() {
 					<h2>Previous Sessions</h2>
 					<div className={styles.session_container} >
 						{oldSessions?.map(session => (
-							<div className={`${styles.session_card}`}>
+							<div className={`${styles.session_card}`} key={session.id}>
 								<h3>
 									{new Date(session.date).toLocaleDateString("en-CA", {
 										month: "long",
@@ -156,7 +171,7 @@ export default function ExerciseDetails() {
 								</h3>
 								<div className={styles.card_set}>
 									{session.sets.map(set => (
-										<div className={styles.set_con}>
+										<div className={styles.set_con} key={set.setNumber}>
 											<div>
 												<p>Set:</p>
 												<p>#{set.setNumber}</p>
