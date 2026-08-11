@@ -7,6 +7,7 @@ import { useSortable } from "@dnd-kit/react/sortable"
 import { DragDropProvider } from "@dnd-kit/react"
 import { move } from '@dnd-kit/helpers'
 import { getLocalDateString } from "../lib/date"
+import { CalendarUpdate } from "../types/calendar"
 
 type SortableProps = {
 	entry: ChecklistEntry
@@ -16,12 +17,6 @@ type SortableProps = {
 	onDelete: (id: number) => void
 }
 
-type CalendarUpdate = {
-	date: string;
-	totalChange?: number;
-	completedChange?: number;
-	futureDays?: boolean;
-};
 
 type Props = {
 	onCalendarUpdate?: (update: CalendarUpdate) => void;
@@ -85,13 +80,14 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 
 		const success = await completeEntry(id);
 
-		if (success && !wasComplete && willComplete) {
+
+		if (success && !wasComplete && willComplete && entry.frequency === FrequencyValue.Daily) {
+
 			onCalendarUpdate?.({
 				date: getLocalDateString(),
 				completedChange: 1
 			});
 		}
-
 	};
 
 
@@ -149,7 +145,7 @@ export default function Checklist({ onCalendarUpdate }: Props) {
 
 		const success = await uncompleteEntry(id);
 
-		if (success && wasComplete) {
+		if (success && wasComplete && entry.frequency === FrequencyValue.Daily) {
 			onCalendarUpdate?.({
 				date: getLocalDateString(),
 				completedChange: -1

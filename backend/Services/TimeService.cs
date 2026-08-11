@@ -7,6 +7,7 @@ namespace backend.Services
 		private readonly IUserService _currentUser = currentUser;
 
 		public DateTime UtcNow => DateTime.UtcNow;
+		public DateTime LocalNow => ToLocal(UtcNow);
 
 		public (DateTime startUtc, DateTime endUtc) GetPeriod(Frequency frequency)
 		{

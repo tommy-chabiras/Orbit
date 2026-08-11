@@ -3,21 +3,17 @@ import CalendarGrid from "../components/CalendarGrid";
 import Checklist from "../components/Checklist";
 import styles from "./Home.module.css";
 
-import { CalendarDay, CalendarStatus } from "../types/calendar";
+import { CalendarDay, CalendarStatus, CalendarUpdate } from "../types/calendar";
 import { getCalendar } from "../lib/api";
 
 
-type CalendarUpdate = {
-	date: string;
-	totalChange?: number;
-	completedChange?: number;
-	futureDays?: boolean;
-};
+
 
 export default function Home() {
 
 	const [calendarDays, setCalendarDays] = useState<CalendarDay[]>([]);
 	const [loading, setLoading] = useState(true);
+
 	useEffect(() => {
 		const loadCalendar = async () => {
 			const data = await getCalendar(new Date().getFullYear());
@@ -36,6 +32,7 @@ export default function Home() {
 
 
 	const updateCalendarDay = (update: CalendarUpdate) => {
+		
 		setCalendarDays(prev =>
 			prev.map(day => {
 				const shouldUpdate = update.futureDays

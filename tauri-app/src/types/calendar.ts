@@ -12,3 +12,11 @@ export type CalendarDay = {
 	totalItems: number
 	completedItems: number
 }
+
+
+export type CalendarUpdate = {
+	date: string;
+	totalChange?: number;
+	completedChange?: number;
+	futureDays?: boolean;
+};

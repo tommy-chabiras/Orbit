@@ -199,27 +199,31 @@ namespace backend.Services
 		public async Task<WorkoutSessionSummaryDto?> GetOrCreateSession(int exerciseId)
 		{
 			var userId = _currentUser.UserId;
-			var today = _timeService.UtcNow.Date;
+			var today = _timeService.LocalNow.Date;
 
 			var exercise = await _context.Exercises
 				.FirstOrDefaultAsync(e => e.Id == exerciseId && e.UserId == userId);
 			if (exercise == null) return null;
 
 
-			var existing = await _context.WorkoutExercises
+			var sessions = await _context.WorkoutExercises
 				.Include(we => we.Session)
 				.Include(we => we.Sets)
-				.FirstOrDefaultAsync(we =>
+				.Where(we =>
 					we.ExerciseId == exerciseId &&
-					we.Session.UserId == userId &&
-					we.Session.Date.Date == today);
+					we.Session.UserId == userId)
+				.ToListAsync();
+
+			var existing = sessions.FirstOrDefault(we =>
+				_timeService.ToLocal(we.Session.Date).Date == today
+			);
 
 			if (existing != null)
 			{
 				return new WorkoutSessionSummaryDto
 				{
 					Id = existing.Session.Id,
-					Date = existing.Session.Date,
+					Date = _timeService.ToLocal(existing.Session.Date),
 					Notes = existing.Notes,
 					Sets = existing.Sets.OrderBy(s => s.SetNumber).Select(s => new WorkoutSetResponseDto
 					{
@@ -242,14 +246,12 @@ namespace backend.Services
 				CreatedAt = DateTime.UtcNow
 			};
 
-
 			var workoutExercise = new WorkoutExercise
 			{
 				Session = session,
 				ExerciseId = exerciseId,
 				Order = maxOrder + 1
 			};
-
 
 			_context.WorkoutSessions.Add(session);
 			_context.WorkoutExercises.Add(workoutExercise);
@@ -261,11 +263,10 @@ namespace backend.Services
 			return new WorkoutSessionSummaryDto
 			{
 				Id = session.Id,
-				Date = session.Date,
+				Date = _timeService.ToLocal(session.Date),
 				Notes = workoutExercise.Notes,
 				Sets = []
 			};
-
 		}
 
 		public async Task<bool> DeleteSession(int exerciseId, int sessionId)

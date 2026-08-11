@@ -22,17 +22,16 @@
 	cursor: pointer;
 	text-align: left;
 	transition: background 0.15s, color 0.15s;
+	background-color: var(--surface-color);
 }
 
 .navItem:hover {
-	background: #1e1e1e;
 	color: #fff;
 }
 
 .active {
-	background: #1e1e1e;
-	color: #fff;
-	font-weight: 500;
+	background: var(--bg-color);
+	color: var(--text-color);
 }
 
 .logout_btn {

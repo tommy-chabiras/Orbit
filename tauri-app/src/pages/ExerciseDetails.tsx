@@ -14,6 +14,9 @@ export default function ExerciseDetails() {
 	const tempId = useRef(-1);
 
 
+	useEffect(() => {
+		console.log(todaySession);
+	});
 
 	useEffect(() => {
 		if (!id) return;
