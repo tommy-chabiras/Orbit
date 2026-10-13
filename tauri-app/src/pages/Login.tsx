@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { login } from "../lib/api"
+import styles from "./Login.module.css";
 
 type LoginProps = {
 	setLoggedIn: React.Dispatch<React.SetStateAction<boolean>>
@@ -39,7 +40,7 @@ export default function Login({ setLoggedIn }: LoginProps) {
 	}
 
 	return (
-		<div>
+		<div className={styles.con}>
 			<h1>Login</h1>
 			<input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} />
 			<input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} />

@@ -14,6 +14,9 @@ namespace backend.Models.Entities
 
 		public int Order { get; set; }
 
+		public bool IsDeleted { get; set; } = false;
+
+
 		public ICollection<WorkoutExercise> WorkoutExercises { get; set; } = [];
 
 	}

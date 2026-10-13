@@ -19,7 +19,7 @@ namespace backend.Services
 			var userId = _currentUser.UserId;
 
 			return await _context.Exercises
-				.Where(e => e.UserId == userId)
+				.Where(e => e.UserId == userId && !e.IsDeleted)
 				.OrderBy(e => e.Order)
 				.Select(e => new ExerciseResponseDto
 				{
@@ -118,8 +118,7 @@ namespace backend.Services
 				.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
 			if (exercise == null) return false;
 
-			_context.Exercises.Remove(exercise);
-			await _context.SaveChangesAsync();
+			exercise.IsDeleted = true;
 
 			var remaining = await _context.Exercises
 				.Where(e => e.UserId == userId)
